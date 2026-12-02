@@ -3,7 +3,7 @@
     <!--
         Papan Operator: kartu = OK Line (tahap proses), kolom = Mesin.
         - "Tugas Saya": hanya baris yang Operator-nya = user yang login.
-        - "Semua Proses per Mesin": semua baris aktif, untuk Supervisor/Manager/PPIC.
+        - "Semua OK per Mesin" ada di views/machine_board_view.xml.
         Hanya tahap yang OK-nya sudah Confirmed / In Progress dan tahapnya belum Done.
     -->
 
@@ -119,17 +119,5 @@
                               ('operator_id', '=', uid)]</field>
         <field name="context">{'operator_board': 1}</field>
         <field name="help">Tahap proses yang ditugaskan ke Anda (kolom per status, nama mesin di tiap kartu). Kalau kosong, minta PPIC mengisi kolom Operator di OK.</field>
-    </record>
-
-    <record id="action_operator_board_all" model="ir.actions.act_window">
-        <field name="name">Semua Proses per Mesin</field>
-        <field name="res_model">lpj.production.ok.line</field>
-        <field name="view_mode">kanban</field>
-        <field name="view_id" ref="view_ok_line_operator_kanban"/>
-        <field name="search_view_id" ref="view_ok_line_operator_search"/>
-        <field name="domain">['|', ('state', 'in', ['draft', 'in_progress']),
-                              ('date_end', '&gt;=', (context_today() - datetime.timedelta(days=2)).strftime('%Y-%m-%d')),
-                              ('ok_id.state', 'in', ['confirmed', 'in_progress', 'to_validate'])]</field>
-        <field name="context">{'operator_board': 1}</field>
     </record>
 </odoo>

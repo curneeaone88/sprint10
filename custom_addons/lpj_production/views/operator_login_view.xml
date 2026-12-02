@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_operator_login_tree" model="ir.ui.view">
+        <field name="name">lpj.operator.login.tree</field>
+        <field name="model">lpj.operator.login</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="user_id"/>
+                <field name="active"/>
+                <field name="fail_count"/>
+                <field name="locked_until"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_operator_login_form" model="ir.ui.view">
+        <field name="name">lpj.operator.login.form</field>
+        <field name="model">lpj.operator.login</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="user_id"/>
+                        <field name="active"/>
+                        <field name="pin" password="True"/>
+                        <field name="fail_count" readonly="1"/>
+                        <field name="locked_until" readonly="1"/>
+                    </group>
+                    <button name="action_unlock_pin" type="object" string="Buka Kunci PIN"
+                            attrs="{'invisible': [('fail_count', '=', 0)]}"/>
+                    <p class="text-muted">
+                        Halaman login tablet: alamat ERP diikuti <b>/operator/login</b>.
+                        Akun operator harus punya grup Production User.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_operator_login" model="ir.actions.act_window">
+        <field name="name">Login Operator (PIN)</field>
+        <field name="res_model">lpj.operator.login</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_operator_login_config" name="Login Operator (PIN)"
+              parent="base.menu_users" action="action_operator_login" sequence="90"
+              groups="base.group_erp_manager"/>
+</odoo>

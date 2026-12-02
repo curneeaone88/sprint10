@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Operator / QC hanya perlu MEMBACA master referensi yang tampil di form OK
+         (Feature, Type Roll, Diecut, Bahan). Tanpa ini muncul "Access Error ...
+         x.feature.cost.precost" saat operator membuka OK. Model dicari lewat nama
+         sehingga tidak bergantung modul mana yang mendefinisikannya. -->
+    <record id="access_ref_feature_precost_ro" model="ir.model.access">
+        <field name="name">lpj_production: feature precost readonly</field>
+        <field name="model_id" search="[('model','=','x.feature.cost.precost')]"/>
+        <field name="group_id" ref="lpj_product.group_produksi_user_readonly"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="access_ref_typeroll_ro" model="ir.model.access">
+        <field name="name">lpj_production: type roll readonly</field>
+        <field name="model_id" search="[('model','=','x.config_typeroll_product')]"/>
+        <field name="group_id" ref="lpj_product.group_produksi_user_readonly"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="access_ref_diecut_ro" model="ir.model.access">
+        <field name="name">lpj_production: diecut readonly</field>
+        <field name="model_id" search="[('model','=','x.config_diecut')]"/>
+        <field name="group_id" ref="lpj_product.group_produksi_user_readonly"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="access_ref_bahan_ro" model="ir.model.access">
+        <field name="name">lpj_production: config bahan readonly</field>
+        <field name="model_id" search="[('model','=','x.config.bahan')]"/>
+        <field name="group_id" ref="lpj_product.group_produksi_user_readonly"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

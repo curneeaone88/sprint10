@@ -5,3 +5,6 @@ from . import ok_shortage_wizard
 from . import sale_order_extend
 from . import stock_picking_auto
 from . import res_config
+from . import takeover_wizard
+from . import operator_login
+from . import res_users

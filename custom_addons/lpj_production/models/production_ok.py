@@ -320,6 +320,26 @@ class ProductionOk(models.Model):
                         })
             res = sorted(res, key=lambda g: states.index(g.get('state'))
                          if g.get('state') in states else len(states))
+        elif first == 'workcenter_id' and self.env.context.get('machine_board'):
+            # Papan 'Semua OK per Mesin': satu kolom per mesin, semua mesin
+            # tampil walau tidak ada tugas; 'Tanpa Mesin' di paling kanan.
+            present = set()
+            for g in res:
+                wc = g.get('workcenter_id')
+                present.add(wc[0] if wc else False)
+            if lazy or len(groupby) == 1:
+                for wc in self.env['mrp.workcenter'].sudo().search([]):
+                    if wc.id not in present:
+                        res.append({
+                            'workcenter_id': (wc.id, wc.display_name),
+                            'workcenter_id_count': 0,
+                            '__domain': [('workcenter_id', '=', wc.id)] + list(domain),
+                            '__context': {'group_by': list(groupby[1:])},
+                        })
+            def _sort_key(g):
+                wc = g.get('workcenter_id')
+                return (0, wc[1] or '') if wc else (1, '')
+            res = sorted(res, key=_sort_key)
         return res
 
     @api.multi
@@ -788,7 +808,11 @@ class ProductionOkLine(models.Model):
     workcenter_id = fields.Many2one(
         'mrp.workcenter', string='Machine',
         domain="[('x_workcenter_group_ids', 'in', [workcenter_group_id])]")
-    operator_id = fields.Many2one('res.users', string='Operator')
+    operator_id = fields.Many2one(
+        'res.users', string='Operator',
+        domain="[('lpj_operator_login_ids.active', '=', True)]",
+        help="Hanya user yang didaftarkan di Pengaturan > Pengguna & Perusahaan "
+             "> Login Operator (PIN).")
 
     plan_date = fields.Date(string='Plan Date')
     date_start = fields.Datetime(string='Start (date & hours)')
@@ -1119,14 +1143,50 @@ class ProductionOkLine(models.Model):
         return True
 
     @api.multi
+    def _takeover_prompt(self, action_name):
+        """Di papan operator, kalau tahap ini milik operator lain, kembalikan
+        popup 'Ambil alih tugas?' (wizard lpj.production.ok.line.takeover).
+        Mengembalikan False kalau tidak perlu konfirmasi."""
+        ctx = self.env.context
+        if len(self) != 1 or not ctx.get('operator_board') or ctx.get('takeover_done'):
+            return False
+        rec = self
+        if not rec.operator_id or rec.operator_id.id == self.env.uid:
+            return False
+        view = self.env.ref('lpj_production.view_ok_line_takeover_form')
+        new_ctx = dict((k, v) for k, v in ctx.items() if not k.startswith('default_'))
+        new_ctx.update({'default_line_id': rec.id, 'default_action': action_name})
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Ambil Alih Tugas?'),
+            'res_model': 'lpj.production.ok.line.takeover',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'views': [(view.id, 'form')],
+            'target': 'new',
+            'context': new_ctx,
+        }
+
+    @api.multi
     def action_start_line(self):
         """Operator mulai kerjakan tahap ini. Baris pertama yang dimulai
-        otomatis memindahkan OK header dari Confirmed ke In Progress."""
+        otomatis memindahkan OK header dari Confirmed ke In Progress.
+        Di papan operator: kalau tahap milik operator lain, tanya ambil
+        alih dulu; kalau Operator masih kosong, otomatis diisi akun yang
+        menekan Mulai."""
         for rec in self:
             if rec.state == 'draft' and not rec.can_start:
                 raise UserError(_(
                     "Tahap '%s' belum bisa dimulai -- selesaikan dulu tahap "
                     "sebelumnya sesuai urutan Routing.") % (rec.workcenter_group_id.name or '-'))
+        if self.filtered(lambda r: r.state == 'draft'):
+            prompt = self._takeover_prompt('start')
+            if prompt:
+                return prompt
+        for rec in self:
+            if rec.state == 'draft' and not rec.operator_id \
+                    and self.env.context.get('operator_board'):
+                rec.write({'operator_id': self.env.uid})
             if rec.state == 'draft':
                 rec._check_ready_to_start()
                 rec.with_context(line_internal=True).write({'state': 'in_progress'})
@@ -1143,6 +1203,10 @@ class ProductionOkLine(models.Model):
         Qty Pcs) dari tampilan kartu mobile, karena field di kartu Kanban
         tidak bisa diedit langsung."""
         self.ensure_one()
+        if self.state == 'in_progress':
+            prompt = self._takeover_prompt('result')
+            if prompt:
+                return prompt
         view = self.env.ref('lpj_production.view_production_ok_line_result_form')
         return {
             'type': 'ir.actions.act_window',
@@ -1193,6 +1257,10 @@ class ProductionOkLine(models.Model):
         """Operator tandai tahap ini selesai -- lewat write() supaya gating
         QC (lihat write() override di bawah) dan permintaan validasi SPV
         (kalau ini baris terakhir yang belum Done) sama-sama berjalan."""
+        if self.filtered(lambda r: r.state == 'in_progress'):
+            prompt = self._takeover_prompt('done')
+            if prompt:
+                return prompt
         for rec in self:
             rec.with_context(line_internal=True).write({'state': 'done'})
             if not rec.date_end:
@@ -1227,6 +1295,12 @@ class ProductionOkLine(models.Model):
             raise UserError(_(
                 "Status tahap tidak bisa diubah dengan digeser. Gunakan "
                 "tombol Mulai / Selesai."))
+        if set(vals) == set(['workcenter_id']) and \
+                self.env.context.get('operator_board') and \
+                not self.env.context.get('line_internal'):
+            raise UserError(_(
+                "Mesin tidak bisa diubah dengan menggeser kartu. Perubahan "
+                "mesin dilakukan PPIC di form OK."))
         if not self.env.context.get('line_internal'):
             if 'qty_pcs' in vals:
                 meter = self.filtered(
