@@ -153,7 +153,7 @@
                 </group>
                 <footer>
                     <button name="action_save" type="object" string="Simpan Not OK" class="btn-danger btn-lg"/>
-                    <button string="Batal" special="cancel" class="btn-default btn-lg"/>
+                    <button string="Batal" name="action_back" type="object" class="btn-default btn-lg"/>
                 </footer>
             </form>
         </field>

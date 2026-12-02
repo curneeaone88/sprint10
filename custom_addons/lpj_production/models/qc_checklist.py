@@ -86,6 +86,21 @@ class ProductionQcChecklist(models.Model):
                 rec.result_summary = 'ok'
 
     @api.multi
+    def _reopen_action(self):
+        """Buka lagi form checklist ini (popup) -- dipakai setelah aksi yang
+        mengganti/menutup popup, supaya QC tetap di daftar aktivitas."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Checklist QC'),
+            'res_model': 'lpj.production.qc.checklist',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_id': self.id,
+            'target': 'new',
+        }
+
+    @api.multi
     def action_set_all_ok(self):
         """Tombol 'OK Semua': hanya mengisi aktivitas yang MASIH KOSONG
         dengan OK. Yang sudah diisi (OK / Not OK / None) tidak diubah."""
@@ -93,6 +108,8 @@ class ProductionQcChecklist(models.Model):
             if rec.state == 'done':
                 raise UserError(_("Checklist ini sudah dikonfirmasi (Done)."))
             rec.item_ids.filtered(lambda i: not i.result).write({'result': 'ok'})
+        if len(self) == 1:
+            return self._reopen_action()
         return True
 
     @api.multi
@@ -241,4 +258,10 @@ class ProductionQcNotOkWizard(models.TransientModel):
             raise UserError(_("Catatan wajib diisi untuk hasil Not OK."))
         self.item_id._check_checklist_editable()
         self.item_id.write({'result': 'not_ok', 'note': note})
-        return {'type': 'ir.actions.client', 'tag': 'reload'}
+        return self.item_id.checklist_id._reopen_action()
+
+    @api.multi
+    def action_back(self):
+        """Batal: kembali ke daftar aktivitas checklist, tanpa mengubah hasil."""
+        self.ensure_one()
+        return self.item_id.checklist_id._reopen_action()
