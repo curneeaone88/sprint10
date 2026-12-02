@@ -30,3 +30,6 @@ access_lpj_production_ok_shortage_wizard_supervisor,lpj.production.ok.shortage.w
 access_lpj_production_ok_shortage_wizard_manager,lpj.production.ok.shortage.wizard manager,model_lpj_production_ok_shortage_wizard,lpj_product.group_produksi_manager,1,1,1,1
 access_lpj_production_ok_line_takeover_user,lpj.production.ok.line.takeover user,model_lpj_production_ok_line_takeover,lpj_product.group_produksi_user,1,1,1,1
 access_lpj_operator_login_admin,lpj.operator.login admin,model_lpj_operator_login,base.group_erp_manager,1,1,1,1
+access_lpj_production_qc_notok_wizard_inspector,lpj.production.qc.notok.wizard inspector,model_lpj_production_qc_notok_wizard,group_qc_inspector,1,1,1,1
+access_lpj_production_qc_notok_wizard_supervisor,lpj.production.qc.notok.wizard supervisor,model_lpj_production_qc_notok_wizard,lpj_product.group_produksi_supervisor,1,1,1,1
+access_lpj_production_qc_notok_wizard_manager,lpj.production.qc.notok.wizard manager,model_lpj_production_qc_notok_wizard,lpj_product.group_produksi_manager,1,1,1,1

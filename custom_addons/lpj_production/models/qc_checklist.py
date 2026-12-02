@@ -86,6 +86,16 @@ class ProductionQcChecklist(models.Model):
                 rec.result_summary = 'ok'
 
     @api.multi
+    def action_set_all_ok(self):
+        """Tombol 'OK Semua': hanya mengisi aktivitas yang MASIH KOSONG
+        dengan OK. Yang sudah diisi (OK / Not OK / None) tidak diubah."""
+        for rec in self:
+            if rec.state == 'done':
+                raise UserError(_("Checklist ini sudah dikonfirmasi (Done)."))
+            rec.item_ids.filtered(lambda i: not i.result).write({'result': 'ok'})
+        return True
+
+    @api.multi
     def action_confirm_checklist(self):
         """Operator konfirmasi checklist selesai diisi -- ini yang berfungsi
         sebagai pengganti tanda tangan kertas (Bagian 3.4 PRD). Semua
@@ -96,6 +106,11 @@ class ProductionQcChecklist(models.Model):
                 raise UserError(_(
                     "Masih ada aktivitas QC yang belum diisi hasilnya "
                     "(pilih OK, Not OK, atau None kalau tidak berlaku)."))
+            if any(i.result == 'not_ok' and not (i.note or '').strip()
+                   for i in rec.item_ids):
+                raise UserError(_(
+                    "Aktivitas yang Not OK wajib punya catatan. Tekan tombol "
+                    "Not OK pada aktivitas tersebut untuk mengisi catatannya."))
             rec.write({
                 'state': 'done',
                 'qc_inspector_id': self.env.user.id,
@@ -180,17 +195,50 @@ class ProductionQcChecklistItem(models.Model):
         """Tombol cepat 'OK' di kartu Kanban mobile -- 1 tap langsung set
         hasil, tanpa buka dropdown/form terpisah."""
         self._check_checklist_editable()
-        self.write({'result': 'ok'})
+        self.write({'result': 'ok', 'note': False})
         return True
 
     @api.multi
     def action_set_not_ok(self):
+        """Not OK wajib disertai catatan: buka popup catatan (wizard); hasil
+        baru tersimpan setelah catatan diisi."""
+        self.ensure_one()
         self._check_checklist_editable()
-        self.write({'result': 'not_ok'})
-        return True
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Not OK -- isi catatan'),
+            'res_model': 'lpj.production.qc.notok.wizard',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_item_id': self.id,
+                        'default_note': self.note if self.result == 'not_ok' else False},
+        }
 
     @api.multi
     def action_set_none(self):
         self._check_checklist_editable()
-        self.write({'result': 'none'})
+        self.write({'result': 'none', 'note': False})
         return True
+
+
+class ProductionQcNotOkWizard(models.TransientModel):
+    """Popup catatan wajib saat satu aktivitas QC ditandai Not OK."""
+    _name = 'lpj.production.qc.notok.wizard'
+    _description = 'Catatan Not OK Aktivitas QC'
+
+    item_id = fields.Many2one(
+        'lpj.production.qc.checklist.item', string='Aktivitas', required=True,
+        readonly=True)
+    item_name = fields.Char(related='item_id.name', readonly=True, string='Aktivitas QC')
+    note = fields.Char(string='Catatan (wajib)', required=True)
+
+    @api.multi
+    def action_save(self):
+        self.ensure_one()
+        note = (self.note or '').strip()
+        if not note:
+            raise UserError(_("Catatan wajib diisi untuk hasil Not OK."))
+        self.item_id._check_checklist_editable()
+        self.item_id.write({'result': 'not_ok', 'note': note})
+        return {'type': 'ir.actions.client', 'tag': 'reload'}
