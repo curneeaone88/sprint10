@@ -15,6 +15,9 @@
             <kanban default_group_by="workcenter_id" class="o_operator_board o_machine_board" create="false" quick_create="false">
                 <field name="ok_id"/>
                 <field name="ok_qty_plan"/>
+                <field name="ok_qty_plan_tol"/>
+                <field name="ok_tolerance_pct"/>
+                <field name="ok_meter_estimasi"/>
                 <field name="ok_order_type"/>
                 <field name="workcenter_group_id"/>
                 <field name="workcenter_id"/>
@@ -37,8 +40,11 @@
                             </div>
                             <div class="op_ok"><strong><field name="ok_id"/></strong></div>
                             <div class="op_info">
-                                Plan: <field name="ok_qty_plan"/> pcs
+                                Plan: <strong><field name="ok_qty_plan_tol"/> pcs</strong><span t-if="record.ok_tolerance_pct.raw_value"> (+<field name="ok_tolerance_pct"/>%)</span>
                                 <span t-if="record.plan_date.raw_value"> | Tgl: <field name="plan_date"/></span>
+                            </div>
+                            <div t-if="record.ok_meter_estimasi.raw_value" class="op_info">
+                                Est.: <strong><field name="ok_meter_estimasi"/> m lari</strong>
                             </div>
                             <div t-if="record.operator_id.raw_value" class="op_info">
                                 <i class="fa fa-user"/> <field name="operator_id"/>
@@ -56,30 +62,13 @@
                                 <span class="label label-danger" t-if="record.qc_status.raw_value == 'not_ok'">QC Not OK</span>
                                 <span class="label label-warning" t-if="record.state.raw_value == 'draft' &amp;&amp; !record.can_start.raw_value">Menunggu tahap sebelumnya</span>
                             </div>
-                            <div>
-                                <button name="action_view_ok_popup" type="object" class="op_btn btn btn-block btn-lg btn-default">
-                                    <i class="fa fa-eye"/> Lihat OK
-                                </button>
-                            </div>
-                            <div t-if="record.state.raw_value == 'draft' &amp;&amp; record.can_start.raw_value">
-                                <button name="action_start_line" type="object" groups="lpj_product.group_produksi_user" class="op_btn btn btn-block btn-lg btn-primary">
-                                    <i class="fa fa-play"/> Mulai
-                                </button>
-                            </div>
-                            <div t-if="record.state.raw_value == 'in_progress'">
-                                <button name="action_open_result_form" type="object" groups="lpj_product.group_produksi_user" class="op_btn btn btn-block btn-lg btn-default">
-                                    <i class="fa fa-pencil"/> Input Hasil (Meter Lari / Qty Pcs)
-                                </button>
-                            </div>
-                            <div t-if="record.state.raw_value == 'in_progress' &amp;&amp; record.qc_required.raw_value &amp;&amp; record.qc_status.raw_value != 'ok' &amp;&amp; record.qc_status.raw_value != 'not_ok'">
-                                <button name="action_open_qc_checklist" type="object" groups="lpj_product.group_produksi_user" class="op_btn btn btn-block btn-lg btn-warning">
-                                    <i class="fa fa-check-square-o"/> Isi Checklist QC
-                                </button>
-                            </div>
-                            <div t-if="record.state.raw_value == 'in_progress' &amp;&amp; (!record.qc_required.raw_value || record.qc_status.raw_value == 'ok' || record.qc_status.raw_value == 'not_ok')">
-                                <button name="action_done_line" type="object" groups="lpj_product.group_produksi_user" class="op_btn btn btn-block btn-lg btn-success">
-                                    <i class="fa fa-check"/> Selesai
-                                </button>
+                            <div class="op_actions">
+                                <button name="action_view_ok_popup" type="object" class="op_btn btn btn-default"><i class="fa fa-eye"/> Lihat OK</button>
+                                <button t-if="record.state.raw_value == 'draft' &amp;&amp; record.can_start.raw_value" name="action_start_line" type="object" groups="lpj_product.group_produksi_user" class="op_btn btn btn-primary"><i class="fa fa-play"/> Mulai</button>
+                                <button t-if="record.state.raw_value == 'in_progress'" name="action_open_result_form" type="object" groups="lpj_product.group_produksi_user" class="op_btn btn btn-default"><i class="fa fa-pencil"/> Input Hasil</button>
+                                <button t-if="record.state.raw_value == 'in_progress' &amp;&amp; record.qc_required.raw_value &amp;&amp; record.qc_status.raw_value != 'ok' &amp;&amp; record.qc_status.raw_value != 'not_ok'" name="action_open_qc_checklist" type="object" groups="lpj_product.group_produksi_user" class="op_btn btn btn-warning"><i class="fa fa-check-square-o"/> Checklist QC</button>
+                                <button t-if="record.state.raw_value == 'in_progress' &amp;&amp; (!record.qc_required.raw_value || record.qc_status.raw_value == 'ok' || record.qc_status.raw_value == 'not_ok')" name="action_done_line" type="object" groups="lpj_product.group_produksi_user" class="op_btn btn btn-success"><i class="fa fa-check"/> Selesai</button>
+                                <button t-if="record.state.raw_value == 'in_progress'" name="action_change_machine" type="object" groups="lpj_product.group_produksi_user" class="op_btn btn btn-default"><i class="fa fa-exchange"/> Ganti Mesin</button>
                             </div>
                         </div>
                     </t>
@@ -129,18 +118,23 @@
         <field name="arch" type="xml">
             <form>
                 <field name="line_id" invisible="1"/>
+                <field name="action" invisible="1"/>
                 <div class="alert alert-warning" role="alert" style="font-size: 18px;">
-                    Tahap ini atas nama operator lain. Ambil alih tugas ini?
+                    <field name="info" nolabel="1"/>
                 </div>
                 <group>
                     <field name="ok_id"/>
                     <field name="workcenter_group_id"/>
-                    <field name="old_operator_id"/>
-                    <field name="action"/>
+                    <field name="old_operator_id" attrs="{'invisible': [('action','=','machine')]}"/>
+                    <field name="new_operator_id" attrs="{'invisible': [('action','=','machine')]}"/>
+                    <field name="old_workcenter_id" attrs="{'invisible': [('action','not in',['start','machine'])]}"/>
+                    <field name="workcenter_id" options="{'no_create': True, 'no_open': True}"
+                           attrs="{'invisible': [('action','not in',['start','machine'])],
+                                   'required': [('action','in',['start','machine'])]}"/>
                 </group>
-                <p>Kalau diambil alih, operator di tahap ini diganti dengan akun Anda dan perubahan dicatat di histori OK.</p>
+                <p>Perubahan operator dan mesin dicatat di histori OK.</p>
                 <footer>
-                    <button name="action_takeover" type="object" string="Ya, Ambil Alih"
+                    <button name="action_takeover" type="object" string="Ya, Lanjutkan"
                             class="btn-primary btn-lg"/>
                     <button string="Batal" class="btn-default btn-lg" special="cancel"/>
                 </footer>

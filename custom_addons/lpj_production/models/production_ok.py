@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import math
 from datetime import timedelta
 
 from odoo import models, fields, api, _
@@ -61,6 +62,19 @@ class ProductionOk(models.Model):
     # target qty sendiri (sisa kekurangan), bukan ikut qty total SO Line.
     # Default tetap diambil dari SO Line saat create() kalau tidak diisi manual.
     qty_plan = fields.Float(string='Qty Plan (pcs)')
+    tolerance_pct = fields.Float(
+        string='Toleransi (%)', default=0.0,
+        help="Diisi PPIC. Qty Plan + Toleransi = target pcs yang dikerjakan "
+             "produksi (dibulatkan ke atas). Qty Plan sendiri tetap qty SO.")
+    qty_plan_tol = fields.Float(
+        string='Qty Plan + Toleransi (pcs)', compute='_compute_qty_plan_tol',
+        store=True, readonly=True)
+    meter_lari_estimasi = fields.Float(
+        string='Estimasi Meter Lari', compute='_compute_meter_lari_estimasi',
+        digits=(16, 1), readonly=True,
+        help="Perkiraan meter lari untuk mencapai Qty Plan + Toleransi: "
+             "pcs / Qty per Layout x Panjang Layout (Master Product). "
+             "Hanya acuan tim produksi.")
     qty_production = fields.Float(string='Qty Production (pcs)')
     m2_plan = fields.Float(
         string='M2 Plan', related='sale_order_line_id.x_sq.x_qty_m2',
@@ -400,6 +414,9 @@ class ProductionOk(models.Model):
                 and not self._user_can_edit_duedate():
             raise UserError(_(
                 "Duedate Kirim hanya boleh diubah oleh PPIC, Supervisor atau Manager."))
+        if 'tolerance_pct' in vals and not self._user_can_edit_duedate():
+            raise UserError(_(
+                "Toleransi (%) hanya boleh diubah oleh PPIC, Supervisor atau Manager."))
         if vals.get('state') == 'done':
             vals = dict(vals, date_done=fields.Datetime.now())
         elif vals.get('state') and vals['state'] != 'done':
@@ -421,6 +438,30 @@ class ProductionOk(models.Model):
                     upd['duedate_kirim'] = new_ref + ' 00:00:00'
                 rec.with_context(ok_ref_skip=True).write(upd)
         return res
+
+    @api.constrains('tolerance_pct')
+    def _check_tolerance_pct(self):
+        for rec in self:
+            if rec.tolerance_pct < 0 or rec.tolerance_pct > 100:
+                raise UserError(_("Toleransi (%) harus antara 0 dan 100."))
+
+    @api.depends('qty_plan', 'tolerance_pct')
+    def _compute_qty_plan_tol(self):
+        for rec in self:
+            qty = (rec.qty_plan or 0.0) * (1.0 + (rec.tolerance_pct or 0.0) / 100.0)
+            rec.qty_plan_tol = math.ceil(round(qty, 6))
+
+    @api.depends('qty_plan_tol', 'product_id.product_tmpl_id.x_layout_qty_pcs',
+                 'product_id.product_tmpl_id.x_layout_length')
+    def _compute_meter_lari_estimasi(self):
+        for rec in self:
+            tmpl = rec.product_id.product_tmpl_id
+            per_layout = tmpl.x_layout_qty_pcs or 0
+            panjang_m = (tmpl.x_layout_length or 0.0) / 1000.0
+            if per_layout and panjang_m:
+                rec.meter_lari_estimasi = rec.qty_plan_tol / float(per_layout) * panjang_m
+            else:
+                rec.meter_lari_estimasi = 0.0
 
     @api.multi
     def _get_jumlah_layout(self):
@@ -711,7 +752,11 @@ class ProductionOk(models.Model):
             'duedate': self._fmt_date(self.duedate_kirim, True),
             'responsible': self.responsible_id.name or '',
             'product': self.product_id.display_name or '',
-            'qty_plan': (self._fmt_trim(self.qty_plan) + ' pcs') if self.qty_plan else '',
+            'qty_plan': ((self._fmt_trim(self.qty_plan_tol) + ' pcs' +
+                          ((' (SO %s + %s%%)' % (self._fmt_trim(self.qty_plan),
+                                                self._fmt_trim(self.tolerance_pct)))
+                           if self.tolerance_pct else ''))
+                         if self.qty_plan else ''),
             'm2_plan': (self._fmt_num(self.m2_plan, 2) + ' m2') if self.m2_plan else '',
             'length': self._fmt_trim(self.x_length) if self.x_length else '',
             'width': self._fmt_trim(self.x_width) if self.x_width else '',
@@ -822,6 +867,13 @@ class ProductionOkLine(models.Model):
     ok_product_id = fields.Many2one(
         'product.product', related='ok_id.product_id', string='Product', readonly=True)
     ok_qty_plan = fields.Float(related='ok_id.qty_plan', string='Qty Plan', readonly=True)
+    ok_qty_plan_tol = fields.Float(
+        related='ok_id.qty_plan_tol', string='Plan + Toleransi', readonly=True)
+    ok_tolerance_pct = fields.Float(
+        related='ok_id.tolerance_pct', string='Toleransi (%)', readonly=True)
+    ok_meter_estimasi = fields.Float(
+        related='ok_id.meter_lari_estimasi', string='Estimasi Meter Lari',
+        digits=(16, 1), readonly=True)
     ok_duedate = fields.Datetime(related='ok_id.duedate_kirim', string='Duedate Kirim', readonly=True)
     ok_order_type = fields.Selection(related='ok_id.order_type', string='Order Type', readonly=True)
     x_can_edit_times = fields.Boolean(
@@ -1144,21 +1196,33 @@ class ProductionOkLine(models.Model):
 
     @api.multi
     def _takeover_prompt(self, action_name):
-        """Di papan operator, kalau tahap ini milik operator lain, kembalikan
-        popup 'Ambil alih tugas?' (wizard lpj.production.ok.line.takeover).
+        """Di papan operator, tampilkan popup konfirmasi (wizard
+        lpj.production.ok.line.takeover) bila perlu:
+        - 'start': Operator kosong / orang lain, atau Mesin kosong.
+        - 'result' / 'done': tahap milik operator lain.
+        - 'machine': selalu (tombol Ganti Mesin).
         Mengembalikan False kalau tidak perlu konfirmasi."""
         ctx = self.env.context
         if len(self) != 1 or not ctx.get('operator_board') or ctx.get('takeover_done'):
             return False
         rec = self
-        if not rec.operator_id or rec.operator_id.id == self.env.uid:
+        other = bool(rec.operator_id and rec.operator_id.id != self.env.uid)
+        if action_name == 'start':
+            need = (not rec.operator_id) or other or not rec.workcenter_id
+        elif action_name == 'machine':
+            need = True
+        else:
+            need = other
+        if not need:
             return False
         view = self.env.ref('lpj_production.view_ok_line_takeover_form')
         new_ctx = dict((k, v) for k, v in ctx.items() if not k.startswith('default_'))
-        new_ctx.update({'default_line_id': rec.id, 'default_action': action_name})
+        new_ctx.update({'default_line_id': rec.id, 'default_action': action_name,
+                        'default_workcenter_id': rec.workcenter_id.id})
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Ambil Alih Tugas?'),
+            'name': _('Konfirmasi Operator & Mesin') if action_name in ('start', 'machine')
+            else _('Ambil Alih Tugas?'),
             'res_model': 'lpj.production.ok.line.takeover',
             'view_type': 'form',
             'view_mode': 'form',
@@ -1166,6 +1230,14 @@ class ProductionOkLine(models.Model):
             'target': 'new',
             'context': new_ctx,
         }
+
+    @api.multi
+    def action_change_machine(self):
+        """Tombol 'Ganti Mesin' di kartu In Progress."""
+        self.ensure_one()
+        if self.state != 'in_progress':
+            raise UserError(_("Ganti Mesin hanya untuk tahap yang sedang In Progress."))
+        return self.with_context(operator_board=True)._takeover_prompt('machine')
 
     @api.multi
     def action_start_line(self):

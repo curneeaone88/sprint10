@@ -60,6 +60,9 @@
                             <field name="partner_id" readonly="1"/>
                             <field name="product_id" readonly="1"/>
                             <field name="qty_plan"/>
+                            <field name="tolerance_pct"/>
+                            <field name="qty_plan_tol" readonly="1"/>
+                            <field name="meter_lari_estimasi" readonly="1"/>
                             <field name="qty_production"/>
                             <field name="m2_plan" readonly="1"/>
                             <field name="m2_production" readonly="1"/>
@@ -286,6 +289,9 @@
                             <field name="partner_id" readonly="1"/>
                             <field name="product_id" readonly="1"/>
                             <field name="qty_plan" readonly="1"/>
+                            <field name="tolerance_pct" readonly="1"/>
+                            <field name="qty_plan_tol" readonly="1"/>
+                            <field name="meter_lari_estimasi" readonly="1"/>
                             <field name="qty_production" readonly="1"/>
                             <field name="m2_plan" readonly="1"/>
                             <field name="m2_production" readonly="1"/>
@@ -365,7 +371,11 @@
                     <field name="workcenter_group_id" readonly="1"/>
                     <field name="input_mode" invisible="1"/>
                     <field name="ok_id" invisible="1"/>
-                    <field name="prev_result_text" readonly="1"
+                    <field name="ok_qty_plan_tol" readonly="1"/>
+                    <field name="ok_meter_estimasi" readonly="1"
+                           attrs="{'invisible': [('ok_meter_estimasi','=',0)]}"/>
+                    <field name="prev_result_text" string="Batas dari Tahap Sebelumnya (tidak boleh dilampaui)"
+                           readonly="1" style="color:#c0392b;font-weight:bold;"
                            attrs="{'invisible': [('prev_result_text','=',False)]}"/>
                     <field name="meter_lari"
                            attrs="{'invisible': [('input_mode','=','qty_pcs')]}"/>

@@ -7,7 +7,8 @@
 .o_operator_board .op_ok { font-size: 17px; }
 .o_operator_board .op_info { font-size: 15px; color: #555; }
 .o_operator_board .op_card .label { font-size: 14px; padding: 4px 8px; }
-.o_operator_board .op_btn.btn { min-height: 58px; font-size: 20px; font-weight: 600; margin-top: 8px; white-space: normal; }
+.o_operator_board .op_actions { display: flex; flex-wrap: wrap; margin: 6px -3px 0 -3px; }
+.o_operator_board .op_btn.btn { flex: 1 1 auto; min-height: 30px; padding: 3px 10px; margin: 3px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 
 /* Popup Input Hasil */
 .o_operator_result .o_group .o_td_label,
