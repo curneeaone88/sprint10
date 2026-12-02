@@ -208,12 +208,20 @@ class ProductionQcChecklistItem(models.Model):
                     "memang perlu dikoreksi."))
 
     @api.multi
+    def _reopen_after_item_action(self):
+        """Di popup, tombol object yang mengembalikan False menutup popup.
+        Kembalikan aksi buka-ulang checklist supaya QC tetap di daftar."""
+        if len(self) == 1:
+            return self.checklist_id._reopen_action()
+        return True
+
+    @api.multi
     def action_set_ok(self):
         """Tombol cepat 'OK' di kartu Kanban mobile -- 1 tap langsung set
         hasil, tanpa buka dropdown/form terpisah."""
         self._check_checklist_editable()
         self.write({'result': 'ok', 'note': False})
-        return True
+        return self._reopen_after_item_action()
 
     @api.multi
     def action_set_not_ok(self):
@@ -236,7 +244,7 @@ class ProductionQcChecklistItem(models.Model):
     def action_set_none(self):
         self._check_checklist_editable()
         self.write({'result': 'none', 'note': False})
-        return True
+        return self._reopen_after_item_action()
 
 
 class ProductionQcNotOkWizard(models.TransientModel):
@@ -248,7 +256,7 @@ class ProductionQcNotOkWizard(models.TransientModel):
         'lpj.production.qc.checklist.item', string='Aktivitas', required=True,
         readonly=True)
     item_name = fields.Char(related='item_id.name', readonly=True, string='Aktivitas QC')
-    note = fields.Char(string='Catatan (wajib)', required=True)
+    note = fields.Char(string='Catatan (wajib)')  # wajib dicek di action_save, bukan required: supaya tombol Batal tidak terblokir validasi form
 
     @api.multi
     def action_save(self):
