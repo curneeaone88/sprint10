@@ -97,9 +97,14 @@
                 <field name="workcenter_id"/>
                 <field name="operator_id"/>
                 <field name="workcenter_group_id"/>
-                <filter string="Draft" name="f_draft" domain="[('state','=','draft')]"/>
-                <filter string="In Progress" name="f_progress" domain="[('state','=','in_progress')]"/>
-                <filter string="Done" name="f_done" domain="[('state','=','done')]"/>
+                <filter string="OK Confirmed" name="f_ok_confirmed" domain="[('ok_id.state','=','confirmed')]"/>
+                <filter string="OK In Progress" name="f_ok_progress" domain="[('ok_id.state','=','in_progress')]"/>
+                <filter string="OK Menunggu Validasi" name="f_ok_validate" domain="[('ok_id.state','=','to_validate')]"/>
+                <filter string="OK Done" name="f_ok_done" domain="[('ok_id.state','=','done')]"/>
+                <separator/>
+                <filter string="Tahap Draft" name="f_draft" domain="[('state','=','draft')]"/>
+                <filter string="Tahap In Progress" name="f_progress" domain="[('state','=','in_progress')]"/>
+                <filter string="Tahap Done" name="f_done" domain="[('state','=','done')]"/>
             </search>
         </field>
     </record>
@@ -113,8 +118,8 @@
         <field name="domain">['|', ('state', 'in', ['draft', 'in_progress']),
                               ('date_end', '&gt;=', (context_today() - datetime.timedelta(days=2)).strftime('%Y-%m-%d')),
                               ('ok_id.state', 'in', ['confirmed', 'in_progress', 'to_validate', 'done'])]</field>
-        <field name="context">{'operator_board': 1, 'machine_board': 1, 'search_default_f_progress': 1}</field>
-        <field name="help">Semua tahap OK di semua mesin. Filter status di kolom pencarian; bawaan menampilkan yang In Progress.</field>
+        <field name="context">{'operator_board': 1, 'machine_board': 1, 'search_default_f_ok_confirmed': 1, 'search_default_f_ok_progress': 1}</field>
+        <field name="help">Semua tahap OK di semua mesin. Filter status di kolom pencarian; bawaan menampilkan OK berstatus Confirmed dan In Progress.</field>
     </record>
 
     <!-- Popup konfirmasi ambil alih tugas -->
