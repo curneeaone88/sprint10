@@ -98,7 +98,8 @@ class ProductTemplate(models.Model):
             'x_type_roll_id': self.x_type_roll.id if self.x_type_roll else False,
             'x_diecut_id': self.x_diecut.id if self.x_diecut else False,
             'x_diecut_code': self.x_diecut_code,
-            'x_hotprint_code': self.x_hotprint_code,
+            'x_hotprint_ids': [(0, 0, {'sequence': h.sequence, 'name': h.name})
+                               for h in self.x_hotprint_ids.sorted(lambda h: (h.sequence, h.id))],
             'x_feature_ids': [(6, 0, self.x_feature.ids)],
         }
 

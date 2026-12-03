@@ -53,7 +53,7 @@ OK_LOG_FIELDS = [
     'qty_production', 'plan_ok', 'duedate_kirim', 'duedate_renego',
     'responsible_id', 'notes', 'x_folder_cetak', 'x_length', 'x_width',
     'x_material_id', 'x_satuan', 'x_type_roll_id', 'x_diecut_id',
-    'x_diecut_code', 'x_hotprint_code', 'x_feature_ids',
+    'x_diecut_code', 'x_hotprint_ids', 'x_feature_ids',
 ]
 LINE_LOG_FIELDS = [
     'state', 'operator_id', 'workcenter_id', 'plan_date', 'date_start',
@@ -179,7 +179,13 @@ class ProductionOk(models.Model):
     x_type_roll_id = fields.Many2one('x.config_typeroll_product', string='Type Roll')
     x_diecut_id = fields.Many2one('x.config_diecut', string='Diecut')
     x_diecut_code = fields.Char(string='Diecut Code')
-    x_hotprint_code = fields.Char(string='Hotprint Code')
+    x_hotprint_ids = fields.One2many(
+        'lpj.production.ok.hotprint', 'ok_id', string='Hotprint Code',
+        help="Diisi otomatis dari Master Product saat OK dibuat; bisa diubah "
+             "per OK. Satu OK bisa punya lebih dari satu Hotprint Code.")
+    # Gabungan (read-only) untuk Cetak OK dan kode lain yang membaca field ini.
+    x_hotprint_code = fields.Char(
+        string='Hotprint Code (gabungan)', compute='_compute_x_hotprint_code')
     x_feature_ids = fields.Many2many(
         'x.feature.cost.precost', string='Feature',
         help="Default diambil dari Feature di master product, bisa "
@@ -464,6 +470,13 @@ class ProductionOk(models.Model):
         else:
             base = fields.Date.from_string(fields.Date.context_today(self))
         return fields.Date.to_string(base + timedelta(days=days))
+
+    @api.multi
+    @api.depends('x_hotprint_ids.name', 'x_hotprint_ids.sequence')
+    def _compute_x_hotprint_code(self):
+        for rec in self:
+            rec.x_hotprint_code = u', '.join(
+                rec.x_hotprint_ids.sorted(lambda h: (h.sequence, h.id)).mapped('name'))
 
     @api.multi
     def _log_changes(self, names, old):
@@ -1594,3 +1607,16 @@ class ProductionOkLine(models.Model):
             'res_id': checklist.id,
             'target': 'new',
         }
+
+
+class ProductionOkHotprint(models.Model):
+    """Hotprint Code milik satu OK (salinan dari Master Product saat OK dibuat)."""
+    _name = 'lpj.production.ok.hotprint'
+    _description = 'Hotprint Code OK'
+    _order = 'sequence, id'
+
+    ok_id = fields.Many2one(
+        'lpj.production.ok', string='Order Kerja', required=True,
+        ondelete='cascade', index=True)
+    sequence = fields.Integer(default=10)
+    name = fields.Char(string='Hotprint Code', required=True)

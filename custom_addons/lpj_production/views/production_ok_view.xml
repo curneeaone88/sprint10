@@ -250,7 +250,12 @@
                                 <group>
                                     <field name="x_diecut_id"/>
                                     <field name="x_diecut_code"/>
-                                    <field name="x_hotprint_code"/>
+                                    <field name="x_hotprint_ids" colspan="2">
+                                        <tree editable="bottom">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="name"/>
+                                        </tree>
+                                    </field>
                                     <field name="x_feature_ids" widget="many2many_tags"/>
                                 </group>
                             </group>
@@ -342,7 +347,11 @@
                                 <group>
                                     <field name="x_diecut_id" readonly="1"/>
                                     <field name="x_diecut_code" readonly="1"/>
-                                    <field name="x_hotprint_code" readonly="1"/>
+                                    <field name="x_hotprint_ids" readonly="1" colspan="2">
+                                        <tree>
+                                            <field name="name"/>
+                                        </tree>
+                                    </field>
                                     <field name="x_feature_ids" widget="many2many_tags" readonly="1"/>
                                 </group>
                             </group>
