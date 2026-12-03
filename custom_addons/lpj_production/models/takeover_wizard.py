@@ -77,7 +77,7 @@ class OkLineTakeover(models.TransientModel):
                     "Mesin %s bukan untuk kategori proses %s.") % (
                     self.workcenter_id.name, line.workcenter_group_id.name or '-'))
             if self.workcenter_id.id != old_wc.id:
-                line.with_context(line_internal=True).write(
+                line.with_context(line_internal=True, skip_change_log=True).write(
                     {'workcenter_id': self.workcenter_id.id})
                 notes.append(_("Mesin tahap %(tahap)s %(arah)s oleh %(user)s (%(aksi)s).") % {
                     'tahap': line.workcenter_group_id.name or '-',
@@ -87,7 +87,7 @@ class OkLineTakeover(models.TransientModel):
                     'user': new_op.name, 'aksi': aksi})
 
         if self.action != 'machine' and old_op.id != new_op.id:
-            line.write({'operator_id': new_op.id})
+            line.with_context(skip_change_log=True).write({'operator_id': new_op.id})
             notes.append(_(
                 "Operator tahap %(tahap)s %(arah)s (ambil alih saat menekan %(aksi)s).") % {
                 'tahap': line.workcenter_group_id.name or '-',
@@ -96,7 +96,8 @@ class OkLineTakeover(models.TransientModel):
                 'aksi': aksi})
 
         for n in notes:
-            line.ok_id.message_post(body=n, subtype='mail.mt_note')
+            line.ok_id.sudo().message_post(
+                body=n, subtype='mail.mt_note', author_id=new_op.partner_id.id)
 
         ctx = dict((k, v) for k, v in self.env.context.items()
                    if not k.startswith('default_'))

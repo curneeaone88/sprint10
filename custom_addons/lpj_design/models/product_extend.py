@@ -28,15 +28,22 @@ class ProductTemplate(models.Model):
     # Diecut Code & Hotprint Code BELUM ADA di master product -- baru
     # ditambahkan di sini sesuai permintaan.
     x_diecut_code = fields.Char(string='Diecut Code')
-    x_hotprint_code = fields.Char(string='Hotprint Code')
+    x_hotprint_ids = fields.One2many(
+        'lpj.product.hotprint', 'product_tmpl_id', string='Hotprint Code',
+        help="Satu produk bisa punya lebih dari satu Hotprint Code.")
+    # Dipertahankan sebagai field gabungan (read-only) supaya kode lain yang
+    # membaca x_hotprint_code tetap jalan; datanya kini dari x_hotprint_ids.
+    x_hotprint_code = fields.Char(
+        string='Hotprint Code (gabungan)', compute='_compute_x_hotprint_code')
 
     x_can_be_production = fields.Boolean(
-        string='Bisa Produksi', default=False, copy=False,
-        help="Data desain produk sudah lengkap (Routing dan Layout). Otomatis tercentang. "
-             "Tidak dicentang manual: diset otomatis saat SO confirm atau lewat tombol "
-             "'Tandai Data Lengkap' (di form produk atau di Kanban Desain), "
-             "yang memeriksa kelengkapannya dulu. OK baru bisa dibuat untuk "
-             "item SO dari produk yang sudah Bisa Produksi.")
+        string='Unlock OK', default=False, copy=False,
+        help="Status Unlock OK: data desain produk sudah lengkap (Routing dan Layout) "
+             "sehingga PPIC boleh membuat OK. Master produk baru SELALU berstatus "
+             "Lock OK. Tidak dicentang manual: diset lewat tombol 'Unlock OK' "
+             "(di form produk atau di Kanban Desain), yang memeriksa kelengkapannya "
+             "dulu, atau otomatis saat SO confirm kalau datanya sudah lengkap. "
+             "Tombol 'Lock OK' mengunci kembali (mis. ada revisi).")
     x_design_missing = fields.Char(
         string='Data yang Belum Lengkap', compute='_compute_x_design_missing',
         help="Daftar data desain yang masih kosong: Routing, Layout.")
@@ -60,6 +67,13 @@ class ProductTemplate(models.Model):
         'lpj.product.bom.line', 'product_tmpl_id', string='Bahan Baku (BOM)',
         help="Daftar bahan baku sederhana yang dipakai produk ini, dipakai untuk "
              "hitung konsumsi bahan & auto stock.picking saat OK divalidasi Done.")
+
+    @api.multi
+    @api.depends('x_hotprint_ids.name', 'x_hotprint_ids.sequence')
+    def _compute_x_hotprint_code(self):
+        for rec in self:
+            rec.x_hotprint_code = u', '.join(
+                rec.x_hotprint_ids.sorted(lambda h: (h.sequence, h.id)).mapped('name'))
 
     @api.multi
     def get_default_routing(self):
@@ -143,3 +157,16 @@ class ProductTemplate(models.Model):
             line.with_context(design_status_internal=True).write(
                 {'x_design_status': 'in_progress'})
         return True
+
+
+class ProductHotprint(models.Model):
+    """Daftar Hotprint Code per produk (one2many dari Master Product)."""
+    _name = 'lpj.product.hotprint'
+    _description = 'Hotprint Code Produk'
+    _order = 'sequence, id'
+
+    product_tmpl_id = fields.Many2one(
+        'product.template', string='Produk', required=True,
+        ondelete='cascade', index=True)
+    sequence = fields.Integer(default=10)
+    name = fields.Char(string='Hotprint Code', required=True)

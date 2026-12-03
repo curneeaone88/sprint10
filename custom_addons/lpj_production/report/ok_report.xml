@@ -98,6 +98,9 @@
                         <tr>
                             <td class="lbl">Folder File Cetak</td><td colspan="7"><b t-esc="d['folder']"/></td>
                         </tr>
+                        <tr>
+                            <td class="lbl">Notes</td><td colspan="7" style="height: 30px;"><span t-esc="d['notes']"/></td>
+                        </tr>
                     </table>
 
                     <!-- B. Routing -->

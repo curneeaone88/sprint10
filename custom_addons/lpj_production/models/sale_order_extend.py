@@ -95,7 +95,7 @@ class SaleOrderLineExtendProduction(models.Model):
         """Buat OK baru untuk baris SO ini. Routing default diambil dari
         product (fallback ke kategori produk) -- lihat product_extend.py.
 
-        WAJIB: produk sudah ditandai 'Bisa Produksi', dan Routing & Layout-nya
+        WAJIB: produk sudah berstatus Unlock OK, dan Routing & Layout-nya
         harus sudah terisi -- kalau belum, diblokir dengan reminder supaya
         PPIC menghubungi tim Desain, bukan bikin OK dengan data tidak lengkap."""
         self.ensure_one()
@@ -115,10 +115,10 @@ class SaleOrderLineExtendProduction(models.Model):
 
         if not product_tmpl.x_can_be_production:
             raise UserError(_(
-                "Produk '%s' belum ditandai 'Bisa Produksi'. Data Routing dan "
+                "Produk '%s' masih berstatus Lock OK. Data Routing dan "
                 "Layout untuk produk ini kemungkinan "
                 "belum lengkap. Hubungi tim Desain untuk melengkapi data "
-                "produksi produk ini sebelum OK bisa dibuat."
+                "produksi produk ini lalu klik Unlock OK sebelum OK bisa dibuat."
             ) % product_tmpl.display_name)
 
         routing = product_tmpl.get_default_routing()
@@ -130,7 +130,7 @@ class SaleOrderLineExtendProduction(models.Model):
             missing.append(_("Layout"))
         if missing:
             raise UserError(_(
-                "Produk '%s' sudah ditandai 'Bisa Produksi', tapi %s belum "
+                "Produk '%s' sudah Unlock OK, tapi %s belum "
                 "diisi lengkap di Master Product. Hubungi tim Desain untuk "
                 "melengkapi data ini sebelum OK bisa dibuat."
             ) % (product_tmpl.display_name, ' & '.join(missing)))

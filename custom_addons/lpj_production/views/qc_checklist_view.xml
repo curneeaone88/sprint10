@@ -10,7 +10,7 @@
                     <button name="action_confirm_checklist" type="object" string="Konfirmasi Checklist"
                             class="oe_highlight" states="draft"/>
                     <button name="action_set_all_ok" type="object" string="OK Semua (yang belum diisi)"
-                            class="btn-success" states="draft"
+                            class="btn-success" states="draft" groups="base.group_system"
                             confirm="Tandai semua aktivitas yang belum diisi sebagai OK? Yang sudah diisi tidak diubah."/>
                     <field name="state" widget="statusbar"/>
                 </header>

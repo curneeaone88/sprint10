@@ -16,7 +16,7 @@
         notebook[1]/page[1] (bukan position="inside" yang taruh di
         PALING AKHIR) supaya jadi tab KEDUA, tepat setelah tab pertama
         (General Information), bukan nyempil di ujung. Selalu tampil supaya
-        tim Desain bisa mengisinya; Bisa Produksi diset lewat tombol Tandai Data Lengkap.
+        tim Desain bisa mengisinya; status Unlock OK / Lock OK diset lewat tombol Unlock OK / Lock OK.
     -->
     <record id="view_product_template_form_inherit_production" model="ir.ui.view">
         <field name="name">product.template.form.inherit.lpj.production</field>
@@ -25,8 +25,13 @@
         <field name="arch" type="xml">
             <field name="x_diecut" position="after">
                 <field name="x_diecut_code"/>
-                <field name="x_hotprint_code"/>
                 <field name="x_default_routing_id"/>
+                <field name="x_hotprint_ids" colspan="2">
+                    <tree editable="bottom">
+                        <field name="sequence" widget="handle"/>
+                        <field name="name"/>
+                    </tree>
+                </field>
             </field>
             <xpath expr="//notebook[1]/page[1]" position="after">
                 <page string="Layout &amp; Bahan Baku">
@@ -35,10 +40,10 @@
                         <field name="x_design_missing"/>
                         <div>
                             <button name="action_mark_design_complete" type="object"
-                                    string="Tandai Data Lengkap" class="oe_highlight"
+                                    string="Unlock OK" class="oe_highlight"
                                     attrs="{'invisible': [('x_can_be_production','=',True)]}"/>
                             <button name="action_reopen_design" type="object"
-                                    string="Buka Kembali (Revisi)"
+                                    string="Lock OK"
                                     attrs="{'invisible': [('x_can_be_production','=',False)]}"/>
                         </div>
                     </group>

@@ -1,9 +1,65 @@
 # -*- coding: utf-8 -*-
+import cgi
+import logging
 import math
 from datetime import timedelta
 
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
+
+
+def _disp(rec, fname):
+    """Nilai field dalam bentuk teks yang enak dibaca (untuk histori)."""
+    f = rec._fields[fname]
+    v = rec[fname]
+    if f.type == 'many2one':
+        return v.display_name or u''
+    if f.type in ('many2many', 'one2many'):
+        return u', '.join(v.mapped('display_name'))
+    if f.type == 'selection':
+        return dict(f._description_selection(rec.env)).get(v, v) or u''
+    if f.type == 'boolean':
+        return u'Ya' if v else u'Tidak'
+    if f.type == 'float':
+        return (u'%s' % round(v or 0.0, 2)).rstrip('0').rstrip('.') if v else u''
+    if f.type == 'datetime':
+        if not v:
+            return u''
+        return fields.Datetime.to_string(fields.Datetime.context_timestamp(
+            rec, fields.Datetime.from_string(v)))[:16]
+    return v or u''
+
+
+def _snapshot(records, names):
+    return dict((r.id, dict((n, _disp(r, n)) for n in names)) for r in records)
+
+
+def _changes_html(rec, names, old):
+    items = []
+    for n in names:
+        a, b = old.get(rec.id, {}).get(n, u''), _disp(rec, n)
+        if a != b:
+            items.append(u'<li><b>%s</b>: %s &rarr; %s</li>' % (
+                cgi.escape(u'%s' % rec._fields[n].string, True),
+                cgi.escape(u'%s' % (a or u'-'), True),
+                cgi.escape(u'%s' % (b or u'-'), True)))
+    return u'<ul>%s</ul>' % u''.join(items) if items else u''
+
+
+OK_LOG_FIELDS = [
+    'state', 'order_type', 'routing_id', 'qty_plan', 'tolerance_pct',
+    'qty_production', 'plan_ok', 'duedate_kirim', 'duedate_renego',
+    'responsible_id', 'notes', 'x_folder_cetak', 'x_length', 'x_width',
+    'x_material_id', 'x_satuan', 'x_type_roll_id', 'x_diecut_id',
+    'x_diecut_code', 'x_hotprint_code', 'x_feature_ids',
+]
+LINE_LOG_FIELDS = [
+    'state', 'operator_id', 'workcenter_id', 'plan_date', 'date_start',
+    'date_end', 'meter_lari', 'qty_pcs', 'notes',
+]
+
 
 
 class ProductionOk(models.Model):
@@ -156,6 +212,11 @@ class ProductionOk(models.Model):
         string='Duedate Kirim', copy=False,
         help="Default = Tanggal Referensi Kirim. Hanya PPIC / Supervisor / "
              "Manager yang boleh mengubah.")
+    duedate_renego = fields.Datetime(
+        string='Renego Duedate Kirim', copy=False,
+        help="Hasil renegosiasi tanggal kirim. Otomatis mengikuti Duedate Kirim "
+             "setiap kali Duedate Kirim berubah (selama belum diubah manual), "
+             "tapi tetap bisa diubah PPIC / Supervisor / Manager.")
     x_can_edit_duedate = fields.Boolean(
         string='Boleh Edit Duedate', compute='_compute_can_edit_duedate')
     responsible_id = fields.Many2one(
@@ -405,6 +466,22 @@ class ProductionOk(models.Model):
         return fields.Date.to_string(base + timedelta(days=days))
 
     @api.multi
+    def _log_changes(self, names, old):
+        """Catat perubahan field penting OK ke histori (chatter). Tidak boleh
+        menggagalkan proses utama, jadi dibungkus savepoint."""
+        for rec in self:
+            body = _changes_html(rec, names, old)
+            if not body:
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    rec.sudo().message_post(
+                        body=body, subtype='mail.mt_note',
+                        author_id=self.env.user.partner_id.id)
+            except Exception:
+                _logger.exception("Gagal mencatat histori OK %s", rec.id)
+
+    @api.multi
     def write(self, vals):
         if 'state' in vals and not self.env.context.get('ok_internal'):
             raise UserError(_(
@@ -414,6 +491,15 @@ class ProductionOk(models.Model):
                 and not self._user_can_edit_duedate():
             raise UserError(_(
                 "Duedate Kirim hanya boleh diubah oleh PPIC, Supervisor atau Manager."))
+        if 'duedate_renego' in vals and not self.env.context.get('ok_ref_skip') \
+                and not self._user_can_edit_duedate():
+            raise UserError(_(
+                "Renego Duedate Kirim hanya boleh diubah oleh PPIC, Supervisor atau Manager."))
+        follow_renego = []
+        if 'duedate_kirim' in vals and 'duedate_renego' not in vals:
+            # Renego ikut berubah kalau masih kosong / masih sama dengan Duedate lama
+            follow_renego = [r.id for r in self
+                             if not r.duedate_renego or r.duedate_renego == r.duedate_kirim]
         if 'tolerance_pct' in vals and not self._user_can_edit_duedate():
             raise UserError(_(
                 "Toleransi (%) hanya boleh diubah oleh PPIC, Supervisor atau Manager."))
@@ -421,7 +507,15 @@ class ProductionOk(models.Model):
             vals = dict(vals, date_done=fields.Datetime.now())
         elif vals.get('state') and vals['state'] != 'done':
             vals = dict(vals, date_done=False)
+        log_names = [n for n in OK_LOG_FIELDS if n in vals]
+        old_log = _snapshot(self, log_names) if log_names else {}
         res = super(ProductionOk, self).write(vals)
+        if log_names:
+            self._log_changes(log_names, old_log)
+        if follow_renego:
+            for rec in self.browse(follow_renego):
+                rec.with_context(ok_ref_skip=True).write(
+                    {'duedate_renego': rec.duedate_kirim})
         if ('routing_id' in vals or 'order_type' in vals) and \
                 not self.env.context.get('ok_ref_skip'):
             # OK masih Draft: hitung ulang Tanggal Referensi kalau routing /
@@ -525,8 +619,20 @@ class ProductionOk(models.Model):
                     if vals.get('routing_id') else self.env['lpj.routing'])
             if not vals.get('duedate_kirim'):
                 vals['duedate_kirim'] = vals['x_ref_kirim'] + ' 00:00:00'
+            if vals.get('duedate_kirim') and not vals.get('duedate_renego'):
+                vals['duedate_renego'] = vals['duedate_kirim']
 
         record = super(ProductionOk, self).create(vals)
+        try:
+            with self.env.cr.savepoint():
+                record.sudo().message_post(
+                    author_id=self.env.user.partner_id.id,
+                    body=u'OK dibuat%s.' % (
+                        (u' dari SO %s' % cgi.escape(record.sale_order_id.name, True))
+                        if record.sale_order_id else u''),
+                    subtype='mail.mt_note')
+        except Exception:
+            _logger.exception("Gagal mencatat pembuatan OK")
         return record
 
     # ==== Actions ====
@@ -766,6 +872,7 @@ class ProductionOk(models.Model):
             'diecut': self.x_diecut_id.display_name or '',
             'diecut_code': self.x_diecut_code or '',
             'hotprint_code': self.x_hotprint_code or '',
+            'notes': self.notes or '',
             'features': features,
             'layout': layout,
             'folder': self.x_folder_cetak or '',
@@ -1362,6 +1469,24 @@ class ProductionOkLine(models.Model):
         return True
 
     @api.multi
+    def _log_line_changes(self, names, old):
+        """Catat perubahan tahap (operator, mesin, waktu, hasil, status) ke
+        histori OK-nya."""
+        for rec in self:
+            body = _changes_html(rec, names, old)
+            if not body:
+                continue
+            tahap = cgi.escape(u'%s' % (rec.workcenter_group_id.name or u'-'), True)
+            try:
+                with self.env.cr.savepoint():
+                    rec.ok_id.sudo().message_post(
+                        body=u'<b>Tahap %s</b>%s' % (tahap, body),
+                        subtype='mail.mt_note',
+                        author_id=self.env.user.partner_id.id)
+            except Exception:
+                _logger.exception("Gagal mencatat histori tahap %s", rec.id)
+
+    @api.multi
     def write(self, vals):
         if 'state' in vals and not self.env.context.get('line_internal'):
             raise UserError(_(
@@ -1414,7 +1539,12 @@ class ProductionOkLine(models.Model):
                         "untuk kategori proses ini masih ada aktivitas yang "
                         "belum dikonfirmasi. Isi & konfirmasi checklist-nya dulu."
                     ) % (rec.workcenter_group_id.name or '-'))
+        log_names = [] if self.env.context.get('skip_change_log') else \
+            [n for n in LINE_LOG_FIELDS if n in vals]
+        old_log = _snapshot(self, log_names) if log_names else {}
         res = super(ProductionOkLine, self).write(vals)
+        if log_names:
+            self._log_line_changes(log_names, old_log)
         if 'meter_lari' in vals:
             for rec in self:
                 qty = rec._calc_qty_pcs_from_meter()

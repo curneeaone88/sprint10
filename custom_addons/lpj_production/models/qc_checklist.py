@@ -104,6 +104,8 @@ class ProductionQcChecklist(models.Model):
     def action_set_all_ok(self):
         """Tombol 'OK Semua': hanya mengisi aktivitas yang MASIH KOSONG
         dengan OK. Yang sudah diisi (OK / Not OK / None) tidak diubah."""
+        if not (self.env.uid == 1 or self.env.user.has_group('base.group_system')):
+            raise UserError(_("Tombol OK Semua hanya untuk Administrator."))
         for rec in self:
             if rec.state == 'done':
                 raise UserError(_("Checklist ini sudah dikonfirmasi (Done)."))

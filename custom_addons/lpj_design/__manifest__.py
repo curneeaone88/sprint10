@@ -15,7 +15,7 @@
           Outstanding, Sedang Dikerjakan, Selesai
         - Kanban Desain sederhana untuk tim Desain
         - Kelengkapan data produk (Routing, Layout) dicek saat SO confirm
-          dan saat Tandai Data Lengkap
+          dan saat Unlock OK
         - Item yang belum selesai di Desain tidak bisa dibuatkan OK (dijaga di lpj_production)
         - Master Produk, Kategori Produk, Satuan (UoM)
         - Semua master produksi ada di sini: Kategori Proses, Mesin, Routing,
@@ -26,7 +26,7 @@
     'website': "https://sprint.co.id",
 
     'category': 'Manufacturing',
-    'version': '1.4.1',
+    'version': '1.5',
 
     'depends': ['base', 'sale', 'product', 'stock', 'mrp', 'lpj_sales', 'lpj_product'],
 
