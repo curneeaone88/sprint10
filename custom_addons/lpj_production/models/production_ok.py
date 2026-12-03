@@ -171,11 +171,8 @@ class ProductionOk(models.Model):
     x_length = fields.Float(string='Length (mm)')
     x_width = fields.Float(string='Width (mm)')
     x_material_id = fields.Many2one('x.config.bahan', string='Material')
-    x_satuan = fields.Selection([
-        ('sheet', 'Sheet'),
-        ('roll', 'Roll'),
-        ('fanfold', 'Fan Fold'),
-    ], string='Satuan')
+    x_satuan = fields.Selection(
+        selection='_selection_x_satuan', string='Satuan')
     x_type_roll_id = fields.Many2one('x.config_typeroll_product', string='Type Roll')
     x_diecut_id = fields.Many2one('x.config_diecut', string='Diecut')
     x_diecut_code = fields.Char(string='Diecut Code')
@@ -470,6 +467,20 @@ class ProductionOk(models.Model):
         else:
             base = fields.Date.from_string(fields.Date.context_today(self))
         return fields.Date.to_string(base + timedelta(days=days))
+
+    @api.model
+    def _selection_x_satuan(self):
+        """Pilihan Satuan mengikuti Master Product (lpj_product), supaya nilai
+        produk apa pun (sheet, roll, sheetfs, sheetkc, rollc, dst.) bisa
+        disalin ke OK tanpa error 'Wrong value'. Nilai lama OK tetap valid."""
+        base = [('sheet', 'Sheet'), ('roll', 'Roll'), ('fanfold', 'Fan Fold')]
+        sel = self.env['product.template']._fields['x_satuan'].selection
+        if callable(sel):
+            sel = sel(self.env['product.template'])
+        elif isinstance(sel, basestring):
+            sel = getattr(self.env['product.template'], sel)()
+        seen = set(k for k, _ in base)
+        return base + [(k, v) for k, v in (sel or []) if k not in seen]
 
     @api.multi
     @api.depends('x_hotprint_ids.name', 'x_hotprint_ids.sequence')
@@ -975,7 +986,7 @@ class ProductionOkLine(models.Model):
         domain="[('x_workcenter_group_ids', 'in', [workcenter_group_id])]")
     operator_id = fields.Many2one(
         'res.users', string='Operator',
-        domain="[('lpj_operator_login_ids.active', '=', True)]",
+        domain="[('lpj_is_operator', '=', True)]",
         help="Hanya user yang didaftarkan di Pengaturan > Pengguna & Perusahaan "
              "> Login Operator (PIN).")
 

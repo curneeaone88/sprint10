@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pengaturan Produksi awal (hari referensi kirim OK) = nilai dari DB trial.
+         Hanya saat install (noupdate); setelah itu diatur lewat Desain >
+         Konfigurasi > Pengaturan Produksi. -->
+    <data noupdate="1">
+        <record id="base.main_company" model="res.company">
+            <field name="x_ok_ref_days_new">7</field>
+            <field name="x_ok_ref_days_repeat">5</field>
+            <field name="x_ok_ref_nominal_limit">50000000</field>
+            <field name="x_ok_ref_days_lower">7</field>
+            <field name="x_ok_ref_days_greater">10</field>
+        </record>
+    </data>
+</odoo>

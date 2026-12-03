@@ -8,3 +8,4 @@ from . import product_bom
 from . import qc_item_template
 from . import sale_order_design
 from . import product_history
+from . import master_loader

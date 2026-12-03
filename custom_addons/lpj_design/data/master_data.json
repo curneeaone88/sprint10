@@ -1,0 +1,4787 @@
+{
+ "meta": {
+  "source": "BC_260720 (dump 2026-12-03)"
+ },
+ "groups": [
+  {
+   "name": "Printing",
+   "code": null,
+   "sequence": 1,
+   "x_input_mode": "meter_lari",
+   "is_material_consumption_stage": true
+  },
+  {
+   "name": "Laminasi",
+   "code": null,
+   "sequence": 2,
+   "x_input_mode": "meter_lari",
+   "is_material_consumption_stage": false
+  },
+  {
+   "name": "Plotter",
+   "code": null,
+   "sequence": 3,
+   "x_input_mode": "meter_lari",
+   "is_material_consumption_stage": false
+  },
+  {
+   "name": "Diecut",
+   "code": null,
+   "sequence": 3,
+   "x_input_mode": "meter_lari",
+   "is_material_consumption_stage": false
+  },
+  {
+   "name": "Slitter Counter",
+   "code": null,
+   "sequence": 4,
+   "x_input_mode": "meter_lari",
+   "is_material_consumption_stage": false
+  },
+  {
+   "name": "Slitter",
+   "code": null,
+   "sequence": 5,
+   "x_input_mode": "meter_lari",
+   "is_material_consumption_stage": false
+  },
+  {
+   "name": "Sheet - HT",
+   "code": null,
+   "sequence": 6,
+   "x_input_mode": "meter_lari",
+   "is_material_consumption_stage": false
+  },
+  {
+   "name": "Hotprint",
+   "code": null,
+   "sequence": 7,
+   "x_input_mode": "meter_lari",
+   "is_material_consumption_stage": false
+  },
+  {
+   "name": "Packing",
+   "code": null,
+   "sequence": 8,
+   "x_input_mode": "qty_pcs",
+   "is_material_consumption_stage": false
+  },
+  {
+   "name": "Sheet - Mini",
+   "code": null,
+   "sequence": 10,
+   "x_input_mode": "meter_lari",
+   "is_material_consumption_stage": false
+  }
+ ],
+ "machines": [
+  {
+   "name": "Haotian 01",
+   "code": "HT01",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 1,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Hotprint",
+    "Laminasi",
+    "Diecut",
+    "Sheet - HT"
+   ]
+  },
+  {
+   "name": "Haotian 02",
+   "code": "HT02",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 2,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Hotprint",
+    "Laminasi",
+    "Diecut",
+    "Sheet - HT"
+   ]
+  },
+  {
+   "name": "Konica Minolta",
+   "code": "KM01",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 1,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Printing"
+   ]
+  },
+  {
+   "name": "Packing",
+   "code": "PK01",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 1,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Packing"
+   ]
+  },
+  {
+   "name": "Plotter 01",
+   "code": "PL01",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 1,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Plotter"
+   ]
+  },
+  {
+   "name": "Plotter 02",
+   "code": "PL02",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 2,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Plotter"
+   ]
+  },
+  {
+   "name": "Plotter 03",
+   "code": "PL03",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 3,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Plotter"
+   ]
+  },
+  {
+   "name": "Plotter 04",
+   "code": "PL04",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 10,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Plotter"
+   ]
+  },
+  {
+   "name": "Plotter 05",
+   "code": "PL05",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 10,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Plotter"
+   ]
+  },
+  {
+   "name": "Plotter 06",
+   "code": "PL06",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 10,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Plotter"
+   ]
+  },
+  {
+   "name": "Plotter 07",
+   "code": "PL07",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 10,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Plotter"
+   ]
+  },
+  {
+   "name": "Sheet Mini 01",
+   "code": "SM01",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 1,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Sheet - Mini"
+   ]
+  },
+  {
+   "name": "Slitter 01",
+   "code": "SL01",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 10,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Slitter",
+    "Slitter Counter"
+   ]
+  },
+  {
+   "name": "Slitter 02",
+   "code": "SL02",
+   "capacity": 1.0,
+   "oee_target": 90.0,
+   "x_capacity_qty": 0.0,
+   "x_capacity_uom": "m2",
+   "x_default_priority": 10,
+   "x_active_production": true,
+   "x_description": null,
+   "groups": [
+    "Slitter",
+    "Slitter Counter"
+   ]
+  }
+ ],
+ "routings": [
+  {
+   "code": "R01",
+   "name": "Printing ( Trial )",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    }
+   ]
+  },
+  {
+   "code": "R02",
+   "name": "Printing + Laminasi ( Trial )",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    }
+   ]
+  },
+  {
+   "code": "R03",
+   "name": "Printing + Laminasi + Plotter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 12,
+     "group": "Sheet - HT"
+    },
+    {
+     "sequence": 13,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R04",
+   "name": "Printing + Plotter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - HT"
+    },
+    {
+     "sequence": 12,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R05",
+   "name": "Printing + Laminasi + Plotter + Slitter counter +  Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 12,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 13,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 14,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R06",
+   "name": "Printing + Plotter + Slitter Counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 12,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 13,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R07",
+   "name": "Printing + Laminasi + Slitter + Diecut + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R08",
+   "name": "Printing + Slitter + Diecut + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R09",
+   "name": "Printing + Slitter + Hotprint + Laminasi + Plotter + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 12,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 13,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R10",
+   "name": "Printing + Hotprint + Laminasi + Plotter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - HT"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R11",
+   "name": "Printing + Hotprint + Laminasi + Plotter + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 12,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 13,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 14,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R12",
+   "name": "Printing + Slitter + Hotprint + Laminasi + Plotter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - HT"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R13",
+   "name": "Printing + Slitter + Hotprint + Plotter + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R14",
+   "name": "Printing + Slitter + Hotprint + Laminasi + Diecut + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    },
+    {
+     "sequence": 12,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 13,
+     "group": "Slitter Counter"
+    }
+   ]
+  },
+  {
+   "code": "R15",
+   "name": "Printing + Slitter + Hotprint + Diecut + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R16",
+   "name": "Printing + Slitter + Hotprint + Plotter + Sheeting + packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - HT"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R17",
+   "name": "Printing + Slitter + Hotprint + Laminasi + Plotter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - HT"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R18",
+   "name": "Printing + Hotprint +  Plotter + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R19",
+   "name": "Printing + Hotprint + Laminasi + Diecut + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R20",
+   "name": "Printing + Slitter + Hotprint 1 + Hotprint 2 + Laminasi + Die cut + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Hotprint"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R21",
+   "name": "Printing + Slitter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - Mini"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R22",
+   "name": "Printing + Diecut + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R23",
+   "name": "Printing + Laminasi + Diecut + Slitter counter + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R24",
+   "name": "Printing + Die cut + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - HT"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R25",
+   "name": "Diecut + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - HT"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R26",
+   "name": "Printing + Laminasi + Plotter (Fullcut Release) + Slitter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - Mini"
+    },
+    {
+     "sequence": 12,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R27",
+   "name": "Printing + Laminasi + Plotter (Fullcut tanpa Release) + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R28",
+   "name": "Printing + Plotter + Slitter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter Counter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - Mini"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R29",
+   "name": "Printing + Plotter + Sheeting (Mini) + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - Mini"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R30",
+   "name": "Printing + Laminasi + Slitter + Diecut + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - HT"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R31",
+   "name": "Printing + Laminasi + Plotter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - Mini"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R32",
+   "name": "Printing + Laminasi + Plotter + Slitter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Laminasi"
+    },
+    {
+     "sequence": 11,
+     "group": "Plotter"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Sheet - Mini"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  },
+  {
+   "code": "R33",
+   "name": "Printing + Slitter + Sheeting + Packing",
+   "x_ref_days": 0,
+   "lines": [
+    {
+     "sequence": 10,
+     "group": "Printing"
+    },
+    {
+     "sequence": 11,
+     "group": "Slitter"
+    },
+    {
+     "sequence": 11,
+     "group": "Diecut"
+    },
+    {
+     "sequence": 11,
+     "group": "Packing"
+    }
+   ]
+  }
+ ],
+ "qc_items": [
+  {
+   "name": "Cek Warna",
+   "group": "Printing",
+   "sequence": 10
+  },
+  {
+   "name": "Ukuran Gap / Layout",
+   "group": "Printing",
+   "sequence": 10
+  },
+  {
+   "name": "Ukuran Plong (Diecut)",
+   "group": "Printing",
+   "sequence": 10
+  },
+  {
+   "name": "Eyemark Vinyl Silver",
+   "group": "Printing",
+   "sequence": 10
+  },
+  {
+   "name": "Eyemark Non Vinyl Silver",
+   "group": "Printing",
+   "sequence": 10
+  },
+  {
+   "name": "Acuan Cetak",
+   "group": "Printing",
+   "sequence": 10
+  },
+  {
+   "name": "QR Code / Barcode",
+   "group": "Printing",
+   "sequence": 10
+  },
+  {
+   "name": "Shadow - Konten Berbayang",
+   "group": "Printing",
+   "sequence": 10
+  },
+  {
+   "name": "Hotprint ( Invert / Normal )",
+   "group": "Printing",
+   "sequence": 10
+  },
+  {
+   "name": "Konten Desain",
+   "group": "Printing",
+   "sequence": 11
+  },
+  {
+   "name": "Teks",
+   "group": "Printing",
+   "sequence": 11
+  },
+  {
+   "name": "Bleeding",
+   "group": "Printing",
+   "sequence": 12
+  },
+  {
+   "name": "Laminasi Sesuai Artwork",
+   "group": "Laminasi",
+   "sequence": 10
+  },
+  {
+   "name": "Laminasi tidak Miring",
+   "group": "Laminasi",
+   "sequence": 10
+  },
+  {
+   "name": "Sambungan Laminasi / Coretan",
+   "group": "Laminasi",
+   "sequence": 10
+  },
+  {
+   "name": "Tension Sesuai / Over Tension",
+   "group": "Laminasi",
+   "sequence": 11
+  },
+  {
+   "name": "Tidak Ada Gelombang / Scrath",
+   "group": "Laminasi",
+   "sequence": 11
+  },
+  {
+   "name": "Tidak Over Laminasi sampai ketepi",
+   "group": "Laminasi",
+   "sequence": 11
+  },
+  {
+   "name": "Diecut Sesuai Artwork",
+   "group": "Plotter",
+   "sequence": 10
+  },
+  {
+   "name": "Dimensi Sesuai Artwork",
+   "group": "Plotter",
+   "sequence": 10
+  },
+  {
+   "name": "Gulungan Rapi",
+   "group": "Plotter",
+   "sequence": 10
+  },
+  {
+   "name": "Hasil Sheet Manual",
+   "group": "Plotter",
+   "sequence": 10
+  },
+  {
+   "name": "Diecut Garis",
+   "group": "Plotter",
+   "sequence": 10
+  },
+  {
+   "name": "Plong Fullcut",
+   "group": "Plotter",
+   "sequence": 10
+  },
+  {
+   "name": "Potongan Sempurna ( Nyerintil )",
+   "group": "Plotter",
+   "sequence": 10
+  },
+  {
+   "name": "Layout Gabung",
+   "group": "Plotter",
+   "sequence": 10
+  },
+  {
+   "name": "Quantity OK",
+   "group": "Plotter",
+   "sequence": 10
+  },
+  {
+   "name": "Jarak Druk Sesuai Artwork",
+   "group": "Plotter",
+   "sequence": 11
+  },
+  {
+   "name": "Plong Tidak Tembus",
+   "group": "Plotter",
+   "sequence": 11
+  },
+  {
+   "name": "Gulungan Rapi",
+   "group": "Plotter",
+   "sequence": 11
+  },
+  {
+   "name": "Qty Sesuai SO",
+   "group": "Packing",
+   "sequence": 10
+  },
+  {
+   "name": "Cek % Toleransi",
+   "group": "Packing",
+   "sequence": 10
+  },
+  {
+   "name": "Resi Pengiriman sesuai Alamat",
+   "group": "Packing",
+   "sequence": 10
+  },
+  {
+   "name": "Packing produk sesuai SOP",
+   "group": "Packing",
+   "sequence": 10
+  },
+  {
+   "name": "Pengiriman Menggunakan",
+   "group": "Packing",
+   "sequence": 10
+  },
+  {
+   "name": "Belah Dua Presisi",
+   "group": "Slitter",
+   "sequence": 10
+  },
+  {
+   "name": "Belah Tiga Presisi",
+   "group": "Slitter",
+   "sequence": 10
+  },
+  {
+   "name": "Kode Foil Sesuai Artwork",
+   "group": "Hotprint",
+   "sequence": 10
+  },
+  {
+   "name": "Plate HP tidak cacat / Buntu",
+   "group": "Hotprint",
+   "sequence": 10
+  },
+  {
+   "name": "Plate HP Sesuai Artwork",
+   "group": "Hotprint",
+   "sequence": 10
+  },
+  {
+   "name": "Hotprint Presisi",
+   "group": "Hotprint",
+   "sequence": 10
+  },
+  {
+   "name": "Eyemark Layout Hotprint",
+   "group": "Hotprint",
+   "sequence": 10
+  },
+  {
+   "name": "Sheet Sesuai Artwork",
+   "group": "Sheet - HT",
+   "sequence": 10
+  },
+  {
+   "name": "Jumlah Pcs / Lembar",
+   "group": "Sheet - HT",
+   "sequence": 10
+  },
+  {
+   "name": "Stacking Rapi",
+   "group": "Sheet - HT",
+   "sequence": 10
+  },
+  {
+   "name": "Quantity OK",
+   "group": "Sheet - HT",
+   "sequence": 10
+  },
+  {
+   "name": "Arah Roll Sesuai",
+   "group": "Slitter Counter",
+   "sequence": 10
+  },
+  {
+   "name": "Gulungan Rapi ( tidak kendor )",
+   "group": "Slitter Counter",
+   "sequence": 10
+  },
+  {
+   "name": "Jumlah Sambungan dalam 1 Roll",
+   "group": "Slitter Counter",
+   "sequence": 10
+  },
+  {
+   "name": "Potongan Core Presisi",
+   "group": "Slitter Counter",
+   "sequence": 10
+  },
+  {
+   "name": "Tambalan pass / Tidak terbalik",
+   "group": "Slitter Counter",
+   "sequence": 10
+  },
+  {
+   "name": "Release Tepi Sesuai Artwork",
+   "group": "Slitter Counter",
+   "sequence": 10
+  },
+  {
+   "name": "Jml Pcs Dalam Bentuk Roll",
+   "group": "Slitter Counter",
+   "sequence": 11
+  },
+  {
+   "name": "Diecut Sesuai Artwork",
+   "group": "Diecut",
+   "sequence": 10
+  },
+  {
+   "name": "Jarak Druk Sesuai Artwork",
+   "group": "Diecut",
+   "sequence": 10
+  },
+  {
+   "name": "Plong Tidak Tembus",
+   "group": "Diecut",
+   "sequence": 10
+  },
+  {
+   "name": "Gulungan Rapi",
+   "group": "Diecut",
+   "sequence": 10
+  },
+  {
+   "name": "Tension Rewinder",
+   "group": "Diecut",
+   "sequence": 10
+  },
+  {
+   "name": "Tidak Berserabut ( Nyerintil )",
+   "group": "Diecut",
+   "sequence": 10
+  },
+  {
+   "name": "Banyak Lubang",
+   "group": "Diecut",
+   "sequence": 10
+  },
+  {
+   "name": "Sambungan Diecut",
+   "group": "Diecut",
+   "sequence": 10
+  },
+  {
+   "name": "Bentuk Diecut",
+   "group": "Diecut",
+   "sequence": 10
+  },
+  {
+   "name": "Sheet Sesuai Artwork",
+   "group": "Sheet - Mini",
+   "sequence": 10
+  },
+  {
+   "name": "Jumlah Pcs / Lembar",
+   "group": "Sheet - Mini",
+   "sequence": 10
+  },
+  {
+   "name": "Jumlah Lembar per bendel",
+   "group": "Sheet - Mini",
+   "sequence": 10
+  },
+  {
+   "name": "Stacking Rapi",
+   "group": "Sheet - Mini",
+   "sequence": 10
+  },
+  {
+   "name": "Quantity OK",
+   "group": "Sheet - Mini",
+   "sequence": 10
+  }
+ ],
+ "products": [
+  {
+   "code": "06-SPR---03014",
+   "name": "STC BULAT SEBU 4CM",
+   "routing": "R29",
+   "layout_qty_pcs": 70,
+   "layout_width": 330.0,
+   "layout_length": 439.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.439
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---03074",
+   "name": "STC Haloca (Artpaper Laminasi)",
+   "routing": "R05",
+   "layout_qty_pcs": 84,
+   "layout_width": 330.0,
+   "layout_length": 475.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.475
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.475
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---04260",
+   "name": "STICKER KING ROLLER",
+   "routing": "R32",
+   "layout_qty_pcs": 2,
+   "layout_width": 330.0,
+   "layout_length": 403.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.403
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.403
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---06462",
+   "name": "STC BULAT NAMA LUMP 20000PCS",
+   "routing": null,
+   "layout_qty_pcs": 135,
+   "layout_width": 330.0,
+   "layout_length": 479.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.33
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.33
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---06615",
+   "name": "STC YAYAGLOW DAY CREAM , STC YAYAGLOW NIGHT CREAM",
+   "routing": "R03",
+   "layout_qty_pcs": 26,
+   "layout_width": 330.0,
+   "layout_length": 320.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.32
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.32
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---06616",
+   "name": "STC YAYAGLOW FACIAL WASH",
+   "routing": "R31",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 459.8,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.4598
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR--IDC01-02984",
+     "qty": 0.4598
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---06617",
+   "name": "STC YAYAGLOW TONER",
+   "routing": "R03",
+   "layout_qty_pcs": 20,
+   "layout_width": 330.0,
+   "layout_length": 444.2,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.4442
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.4442
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---06618",
+   "name": "STC YAYAGLOW SERUM",
+   "routing": null,
+   "layout_qty_pcs": 28,
+   "layout_width": 330.0,
+   "layout_length": 425.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.33
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.33
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---06770",
+   "name": "STC Roasting Date 6x1.3 cm Biru_New Layout",
+   "routing": null,
+   "layout_qty_pcs": 140,
+   "layout_width": 330.0,
+   "layout_length": 471.5,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.4715
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---06771",
+   "name": "STC Roasting Date 7.7x1.7 Biru_New Layout",
+   "routing": "R21",
+   "layout_qty_pcs": 81,
+   "layout_width": 330.0,
+   "layout_length": 471.5,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.4715
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---07234",
+   "name": "STC BULAT NAMA CLAW (18.000 PCS)",
+   "routing": "R03",
+   "layout_qty_pcs": 135,
+   "layout_width": 330.0,
+   "layout_length": 479.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.479
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.479
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---07712",
+   "name": "STC Furla Strawberry Cookies Freebase 60ML_Design April 2025, STC Furla Blueberr",
+   "routing": "R07",
+   "layout_qty_pcs": 18,
+   "layout_width": 330.0,
+   "layout_length": 371.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.371
+    },
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.371
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.371
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.371
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---08035",
+   "name": "STC WONDER BLACK : 10.000 PCS, STC WONDER WHITE : 10.000 PCS",
+   "routing": "R03",
+   "layout_qty_pcs": 532,
+   "layout_width": 330.0,
+   "layout_length": 475.0,
+   "diecut_code": null,
+   "unlock": false,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.475
+    },
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.475
+    },
+    {
+     "sequence": 11,
+     "material": "05--04353",
+     "qty": 0.475
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.475
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---08284",
+   "name": "STC Chefmate Carnival Compound Strawberry 500R Pack",
+   "routing": "R06",
+   "layout_qty_pcs": 24,
+   "layout_width": 330.0,
+   "layout_length": 443.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.443
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---08362",
+   "name": "stc fishroll",
+   "routing": "R33",
+   "layout_qty_pcs": 20,
+   "layout_width": 330.0,
+   "layout_length": 469.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02956",
+     "qty": 0.469
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---08945",
+   "name": "STC BULAT NAMA SPECIAL",
+   "routing": "R31",
+   "layout_qty_pcs": 135,
+   "layout_width": 33.0,
+   "layout_length": 479.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.479
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.479
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---09374",
+   "name": "Stiker Logo Mangrove Nichirei ND 6/2023",
+   "routing": "R29",
+   "layout_qty_pcs": 46,
+   "layout_width": 330.0,
+   "layout_length": 395.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.395
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---09386",
+   "name": "Stiker Body Serum CLEAREAN BEAUTY",
+   "routing": null,
+   "layout_qty_pcs": 150,
+   "layout_width": 10.0,
+   "layout_length": 50.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---09560",
+   "name": "STC Glawfy Gluta Opaline",
+   "routing": "R03",
+   "layout_qty_pcs": 14,
+   "layout_width": 330.0,
+   "layout_length": 323.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.323
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.323
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---09734",
+   "name": "STC Sour Sally Frosted Choconut_Design Baru",
+   "routing": "R28",
+   "layout_qty_pcs": 16,
+   "layout_width": 33.0,
+   "layout_length": 415.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.415
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---10078",
+   "name": "STC Star Village SUN FLOWER 500ML",
+   "routing": null,
+   "layout_qty_pcs": 0,
+   "layout_width": 33.0,
+   "layout_length": 0,
+   "diecut_code": null,
+   "unlock": false,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "14--11666",
+     "qty": 0.0
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.0
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---10345",
+   "name": "STC WANFRESH 250ML DESAIGN BARU 2026",
+   "routing": null,
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 476.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.476
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.476
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---10491",
+   "name": "STC Shoface Whitening Night Cream",
+   "routing": "R23",
+   "layout_qty_pcs": 16,
+   "layout_width": 330.0,
+   "layout_length": 351.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.351
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.351
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---10804",
+   "name": "STC Wadon Beauty Cushion Natural",
+   "routing": "R03",
+   "layout_qty_pcs": 40,
+   "layout_width": 330.0,
+   "layout_length": 431.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.431
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.431
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---10922",
+   "name": "Stiker Packing Style Nichirei NE-M6",
+   "routing": "R04",
+   "layout_qty_pcs": 120,
+   "layout_width": 330.0,
+   "layout_length": 419.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11082",
+   "name": "stc kaki naga",
+   "routing": null,
+   "layout_qty_pcs": 20,
+   "layout_width": 330.0,
+   "layout_length": 469.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02956",
+     "qty": 0.469
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11153",
+   "name": "STC LSH_Sesame Oil_Export 140ml_FAOL (Depan)",
+   "routing": "R06",
+   "layout_qty_pcs": 15,
+   "layout_width": 330.0,
+   "layout_length": 399.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.399
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11154",
+   "name": "STC LSH_Sesame Oil_Export 140ml_FAOL (Belakang)",
+   "routing": "R06",
+   "layout_qty_pcs": 21,
+   "layout_width": 330.0,
+   "layout_length": 440.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.0
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11155",
+   "name": "STC LSH_Sesame Oil_Export 140ml_FAOL (Leher)",
+   "routing": "R06",
+   "layout_qty_pcs": 35,
+   "layout_width": 330.0,
+   "layout_length": 449.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.449
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11267",
+   "name": "STIKER MARLOV HOT PRINT SILVER",
+   "routing": null,
+   "layout_qty_pcs": 24,
+   "layout_width": 330.0,
+   "layout_length": 371.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "18--06356",
+     "qty": 0.371
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR--WIN01-02459",
+     "qty": 0.0
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.371
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11472",
+   "name": "STC HIQWEEN BULAT Shining Glow Day Cream",
+   "routing": "R05",
+   "layout_qty_pcs": 60,
+   "layout_width": 33.0,
+   "layout_length": 439.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.439
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.439
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11525",
+   "name": "Barcode VB IWATA NE 2Li ND 1/2022",
+   "routing": "R29",
+   "layout_qty_pcs": 64,
+   "layout_width": 330.0,
+   "layout_length": 419.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11549",
+   "name": "STC Chefmate Cocoa Powde 500gr",
+   "routing": "R06",
+   "layout_qty_pcs": 4,
+   "layout_width": 330.0,
+   "layout_length": 327.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02956",
+     "qty": 0.32
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11550",
+   "name": "STC Chefmate Cocoa Powde 150gr",
+   "routing": "R06",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 371.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02956",
+     "qty": 0.371
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11552",
+   "name": "STC STH BLENDED SESAME OIL 330ML (TA KIONG) (Leher)",
+   "routing": "R05",
+   "layout_qty_pcs": 16,
+   "layout_width": 330.0,
+   "layout_length": 391.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.391
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.391
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11553",
+   "name": "STC STH BLENDED SESAME OIL 330ML (TA KIONG) (Badan)",
+   "routing": "R05",
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 377.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.377
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.377
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11562",
+   "name": "STC BULAT NAMA COLLOSAL - STC BULAT NAMA SUPER LUMP - STC BULAT NAMA JUMBO",
+   "routing": "R24",
+   "layout_qty_pcs": 126,
+   "layout_width": 330.0,
+   "layout_length": 447.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.447
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11566",
+   "name": "STC Whisper of Rice_New Design 50ML,STC Teamomile_New Design 50ML , STC Sip Me L",
+   "routing": "R05",
+   "layout_qty_pcs": 192,
+   "layout_width": 330.0,
+   "layout_length": 479.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---07953",
+     "qty": 0.479
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.479
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11567",
+   "name": "STC Hojicha Latte New_Design 50ML, STC Diana_New Design 50ML, STC Potrait Of Kyo",
+   "routing": "R05",
+   "layout_qty_pcs": 176,
+   "layout_width": 330.0,
+   "layout_length": 479.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---07953",
+     "qty": 0.479
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.479
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11568",
+   "name": "STC Lotion Potion_New Design 50ML, STC Bath Ritual_New Design 50ML ,STC After Sa",
+   "routing": "R05",
+   "layout_qty_pcs": 192,
+   "layout_width": 330.0,
+   "layout_length": 480.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---07953",
+     "qty": 0.48
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.48
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11569",
+   "name": "stc gold ukuran 25 x 3cm",
+   "routing": "R31",
+   "layout_qty_pcs": 140,
+   "layout_width": 330.0,
+   "layout_length": 475.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.475
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.475
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11570",
+   "name": "STC Calleira Eropa Edition - PARIS_Design 2026 , STC Calleira Eropa Edition - LO",
+   "routing": "R05",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 386.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.386
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.386
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11571",
+   "name": "STC Calleira Eropa Edition - VENICE_Design 2026, STC Calleira Eropa Edition - VI",
+   "routing": "R05",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 386.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.386
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.386
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11572",
+   "name": "STC Calleira EDP - Tabebuya Red_Design 2026, \tSTC Calleira EDP - Tabebuya Orange",
+   "routing": "R05",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 401.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.401
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.401
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11573",
+   "name": "STC Calleira EDP - Tabebuya Black_Design 2026, STC Calleira EDP - Tabebuya Gold_",
+   "routing": "R05",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 401.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.401
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.401
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11583",
+   "name": "stc sample telah diambil",
+   "routing": "R29",
+   "layout_qty_pcs": 20,
+   "layout_width": 330.0,
+   "layout_length": 415.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.415
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11586",
+   "name": "STC Natural Deodorant Balm Greentea_New(Depan),  STC Natural Deodorant Balm Pepp",
+   "routing": "R31",
+   "layout_qty_pcs": 40,
+   "layout_width": 330.0,
+   "layout_length": 431.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.431
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.431
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11587",
+   "name": "STC Natural Deodorant Balm Greentea_New BPOM (Belakang),STC Natural Deodorant Ba",
+   "routing": "R03",
+   "layout_qty_pcs": 70,
+   "layout_width": 330.0,
+   "layout_length": 429.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.429
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.429
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11590",
+   "name": "STC  Dose Recipe Body Scrub",
+   "routing": "R05",
+   "layout_qty_pcs": 48,
+   "layout_width": 330.0,
+   "layout_length": 443.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.443
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.443
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11594",
+   "name": "STC ELLAKIM Day glowing, Acne glow night, Night cream",
+   "routing": "R30",
+   "layout_qty_pcs": 104,
+   "layout_width": 330.0,
+   "layout_length": 467.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.467
+    },
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.467
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.467
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.467
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11610",
+   "name": "Stiker Rosearoma Orange Laminasi Matte,   Stiker Rosearoma Lavender Laminasi Mat",
+   "routing": "R14",
+   "layout_qty_pcs": 24,
+   "layout_width": 330.0,
+   "layout_length": 403.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 403.0
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.0
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.403
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11611",
+   "name": "Stiker Rosearoma Tea Tree Laminasi Matte, Stiker Rosearoma Bergamot Laminasi Mat",
+   "routing": "R09",
+   "layout_qty_pcs": 24,
+   "layout_width": 330.0,
+   "layout_length": 403.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [
+    "GOLD HH101"
+   ],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.403
+    },
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.403
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.403
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.403
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.0
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.403
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11612",
+   "name": "Stiker Rosearoma Petitgrain Laminasi Matte,  Stiker Rosearoma Grape Fruit Lamina",
+   "routing": "R09",
+   "layout_qty_pcs": 24,
+   "layout_width": 330.0,
+   "layout_length": 403.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.403
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.0
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.403
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11613",
+   "name": "Stiker Rosearoma Apple Laminasi Matte ,  Stiker Rosearoma Geranium Laminasi Matt",
+   "routing": "R17",
+   "layout_qty_pcs": 24,
+   "layout_width": 330.0,
+   "layout_length": 403.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.403
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.403
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11619",
+   "name": "STC GLYKIS BRIGHTGLOW ESSENCE TONER (ROLL 8) - NEW EDIT",
+   "routing": "R05",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 377.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.377
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.377
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11620",
+   "name": "STC GLYKIS BRIGHTGLOW FACIAL WASH (ROLL 8) - NEW EDIT",
+   "routing": "R05",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 377.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.377
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.377
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11621",
+   "name": "STC GLYKIS BRIGHTGLOW SERUM (ROLL 8) - NEW EDIT",
+   "routing": "R05",
+   "layout_qty_pcs": 36,
+   "layout_width": 330.0,
+   "layout_length": 469.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.469
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.469
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11633",
+   "name": "STC WASH NEW LABEL FILE JULI 2026",
+   "routing": "R05",
+   "layout_qty_pcs": 4,
+   "layout_width": 330.0,
+   "layout_length": 319.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.319
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.319
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11638",
+   "name": "stc poliestetika miss v",
+   "routing": "R05",
+   "layout_qty_pcs": 20,
+   "layout_width": 330.0,
+   "layout_length": 443.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.443
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.443
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11639",
+   "name": "stc afeelsya day cream new desaign",
+   "routing": "R05",
+   "layout_qty_pcs": 39,
+   "layout_width": 330.0,
+   "layout_length": 479.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.479
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.479
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11662",
+   "name": "STC RAMAYANA 5000PCS",
+   "routing": null,
+   "layout_qty_pcs": 4,
+   "layout_width": 330.0,
+   "layout_length": 250.0,
+   "diecut_code": "DC02",
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.25
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11663",
+   "name": "STC RAMAYANA 1000PCS",
+   "routing": null,
+   "layout_qty_pcs": 10,
+   "layout_width": 33.0,
+   "layout_length": 16.0,
+   "diecut_code": "XXX1",
+   "unlock": true,
+   "hotprint": [
+    "XXX2"
+   ],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "05-04-02593",
+     "qty": 10.0
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ARC01-11588",
+   "name": "STC JSNII NEW UKURAN TUTUP",
+   "routing": "R07",
+   "layout_qty_pcs": 15,
+   "layout_width": 330.0,
+   "layout_length": 444.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.444
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.444
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ARC01-11589",
+   "name": "STC JSNII DAILY BRIGHTENING CARE (NEW DESIGN)",
+   "routing": "R07",
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 285.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.285
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.285
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ARC01-11615",
+   "name": "STC RA MAX GLOW",
+   "routing": "R05",
+   "layout_qty_pcs": 39,
+   "layout_width": 330.0,
+   "layout_length": 476.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.476
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.476
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ARC01-11617",
+   "name": "STC RA FACE CLEANSER",
+   "routing": "R05",
+   "layout_qty_pcs": 21,
+   "layout_width": 330.0,
+   "layout_length": 401.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.401
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.401
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ARC01-11618",
+   "name": "STC RA CERA SKIN SERUM",
+   "routing": "R05",
+   "layout_qty_pcs": 35,
+   "layout_width": 330.0,
+   "layout_length": 469.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.469
+    },
+    {
+     "sequence": 11,
+     "material": "20--05383",
+     "qty": 0.469
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ASM01-10778",
+   "name": "STC MALSTONIN",
+   "routing": "R05",
+   "layout_qty_pcs": 18,
+   "layout_width": 33.0,
+   "layout_length": 330.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.33
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.33
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ASM01-11631",
+   "name": "STC Label Armuta @30 kapsul",
+   "routing": "R05",
+   "layout_qty_pcs": 15,
+   "layout_width": 330.0,
+   "layout_length": 467.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.467
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.467
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--AXA01-11597",
+   "name": "STC Honey @3000 Golden @3000 Maura @3000 Ultra Black @3000 Ocean Fresh @3000",
+   "routing": "R30",
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 371.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.371
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.371
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--BBA01-11605",
+   "name": "stc Label java gold 28g",
+   "routing": "R05",
+   "layout_qty_pcs": 24,
+   "layout_width": 330.0,
+   "layout_length": 461.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.461
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.461
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--BJA01-03979",
+   "name": "STC UPMOST SENSE (NOIR BREEZE) SHAMPOO DAN SHOWER GEL",
+   "routing": "R05",
+   "layout_qty_pcs": 8,
+   "layout_width": 330.0,
+   "layout_length": 407.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.407
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.407
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--BJA01-09900",
+   "name": "STIKER THE MANOHARA",
+   "routing": "R06",
+   "layout_qty_pcs": 70,
+   "layout_width": 330.0,
+   "layout_length": 452.4,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.4524
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--BJA01-11607",
+   "name": "STIKER INGREDIENT",
+   "routing": "R06",
+   "layout_qty_pcs": 90,
+   "layout_width": 330.0,
+   "layout_length": 467.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02956",
+     "qty": 0.467
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--CEC01-11596",
+   "name": "Bewhite - Face Cleanser 100ml Roll",
+   "routing": "R05",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 415.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.415
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.415
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--CEC01-11640",
+   "name": "MOCABOCA - Spirena Serum 5ml (Halal) Terbaru 2026",
+   "routing": "R31",
+   "layout_qty_pcs": 42,
+   "layout_width": 330.0,
+   "layout_length": 447.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.447
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.447
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--CKK01-11545",
+   "name": "STC PINNAPPLE HOT FOIL",
+   "routing": "R13",
+   "layout_qty_pcs": 52,
+   "layout_width": 330.0,
+   "layout_length": 467.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.467
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.0
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--CKK01-11546",
+   "name": "STC SOESRING STICK = 2000pcs STC CHEEZY MIETING = 2000pcs",
+   "routing": "R06",
+   "layout_qty_pcs": 5,
+   "layout_width": 33.0,
+   "layout_length": 419.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--DWS01-02054",
+   "name": "STICKER AM GLOW BRIGHTENING SERUM (HOT FOIL EMAS) - New Design",
+   "routing": "R11",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 356.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "20--11667",
+     "qty": 0.356
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR---02831",
+     "qty": 0.356
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.0
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ENK01-05720",
+   "name": "STC DR AIRA Brightening - Bulat Ukuran Baru",
+   "routing": "R03",
+   "layout_qty_pcs": 54,
+   "layout_width": 330.0,
+   "layout_length": 449.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.449
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.449
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ENK01-09595",
+   "name": "STC DR AIRA Brightening&Glowing - Toner",
+   "routing": "R31",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 471.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.471
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.471
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ENK01-11591",
+   "name": "STC  JAWHARAH SKIN Whitening Body Lotion (Bulat)",
+   "routing": "R31",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 415.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.415
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.415
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ETC01-09661",
+   "name": "STC Ellemore Whitening Body Lotion (Depan)",
+   "routing": null,
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 383.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "18--06356",
+     "qty": 0.383
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR--IDC01-02984",
+     "qty": 0.383
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ETC01-09662",
+   "name": "STC Ellemore Whitening Body Lotion (Belakang)",
+   "routing": null,
+   "layout_qty_pcs": 45,
+   "layout_width": 330.0,
+   "layout_length": 422.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "18--06356",
+     "qty": 0.422
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR--IDC01-02984",
+     "qty": 0.422
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--FKI01-11018",
+   "name": "Stc Catappa Liquid 30ML",
+   "routing": "R31",
+   "layout_qty_pcs": 35,
+   "layout_width": 330.0,
+   "layout_length": 440.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.44
+    },
+    {
+     "sequence": 12,
+     "material": "20--11667",
+     "qty": 0.44
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--FKI01-11649",
+   "name": "Stc Obat Kuning 30 ML, Stc Cahnnaroid 30 ML, Stc obat Ijo 30 ML, Stc Obat Biru 3",
+   "routing": "R30",
+   "layout_qty_pcs": 30,
+   "layout_width": 330.0,
+   "layout_length": 444.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.444
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.444
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--FKI01-11650",
+   "name": "Stc Obat Kuning PDAM 30 ML,Stc Ijo PDAM 30 ML, Stc Obat Biru PDAM 30 ML",
+   "routing": "R30",
+   "layout_qty_pcs": 30,
+   "layout_width": 330.0,
+   "layout_length": 444.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.444
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.444
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--FKI01-11652",
+   "name": "Stc Obat Ijo PDAM 15 ML, Stc Obat Biru PDAM 15 ML, Stc Obat Kuning PDAM 15 ML",
+   "routing": "R31",
+   "layout_qty_pcs": 42,
+   "layout_width": 330.0,
+   "layout_length": 447.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.447
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.447
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--FKI01-11653",
+   "name": "Stc Catappa Liquid 100 ML",
+   "routing": null,
+   "layout_qty_pcs": 25,
+   "layout_width": 330.0,
+   "layout_length": 419.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.0
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR--IDC01-02984",
+     "qty": 0.0
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--FKI01-11654",
+   "name": "Stc UltraLiquid 100 ML",
+   "routing": "R31",
+   "layout_qty_pcs": 25,
+   "layout_width": 330.0,
+   "layout_length": 419.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.419
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--FKI01-11656",
+   "name": "Stc Bulat Premium 20 Gr, Stc Bulat Pelet Ultra blue 20 Gr, Stc Breedpro Bulat",
+   "routing": null,
+   "layout_qty_pcs": 60,
+   "layout_width": 330.0,
+   "layout_length": 439.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.439
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.439
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--HCI01-10994",
+   "name": "stc Rinse Aid WH - RA 1 (Depan) winterhalter",
+   "routing": "R22",
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 431.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.431
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--HCI01-10995",
+   "name": "stc Rinse Aid WH - RA 1 (Belakang) winterhalter",
+   "routing": "R22",
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 431.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.431
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--HCI01-11609",
+   "name": "STC Byonic Discaling Powder",
+   "routing": "R05",
+   "layout_qty_pcs": 5,
+   "layout_width": 330.0,
+   "layout_length": 258.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.258
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.258
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--IFI01-06805",
+   "name": "STC POC Tani Buah",
+   "routing": "R29",
+   "layout_qty_pcs": 2,
+   "layout_width": 330.0,
+   "layout_length": 331.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.331
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--IFI01-06806",
+   "name": "STC POC Tani Daun",
+   "routing": "R29",
+   "layout_qty_pcs": 2,
+   "layout_width": 330.0,
+   "layout_length": 331.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.331
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--IFI01-11623",
+   "name": "STC Green Cai_2026 ,STC MUN CHA _2026,STC SLIM SPINACH_2026\t,STC GREEN GOMBO_202",
+   "routing": "R24",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 371.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.371
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--IFI01-11624",
+   "name": "STC Biger Semka_2026 ,STC Ros Mato_2026,STC Cup Cha_2026 ,STC Ring Melo_2026",
+   "routing": "R24",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 371.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.371
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--JYGSUK01-07078",
+   "name": "STC GARMENT HIJAU 51061 PCS STC GARMENT MERAH MUDA 207911 PCS STC GARMENT KUNING",
+   "routing": "R04",
+   "layout_qty_pcs": 364,
+   "layout_width": 330.0,
+   "layout_length": 467.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.467
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--MFG01-11664",
+   "name": "STC Mama Fuji",
+   "routing": null,
+   "layout_qty_pcs": 25,
+   "layout_width": 33.0,
+   "layout_length": 5.0,
+   "diecut_code": "TR-001",
+   "unlock": true,
+   "hotprint": [
+    "TK-001"
+   ],
+   "bom": [],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--MGK01-08990",
+   "name": "STC CCL Beauty Day Cream Whitening Glow Perfect (BULAT)",
+   "routing": "R05",
+   "layout_qty_pcs": 60,
+   "layout_width": 330.0,
+   "layout_length": 449.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.449
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.449
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--MGK01-09702",
+   "name": "STC NYYO COSMETICS + LAMINASI",
+   "routing": "R05",
+   "layout_qty_pcs": 154,
+   "layout_width": 330.0,
+   "layout_length": 475.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.475
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.475
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--MGK01-11584",
+   "name": "STC CCL Beauty Day Cream Whitening Glow Perfect (PPS) - New Juli 26",
+   "routing": "R05",
+   "layout_qty_pcs": 39,
+   "layout_width": 330.0,
+   "layout_length": 473.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 12,
+     "material": "06-SPR---02831",
+     "qty": 0.473
+    },
+    {
+     "sequence": 13,
+     "material": "20--11667",
+     "qty": 0.473
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--NB01-11069",
+   "name": "STC COREA LUMINOUS 8 JOYFULL ENERGY BRIGHTENING HYDRATION BODY LOTION 600PCS STC",
+   "routing": "R05",
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 327.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.327
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.327
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--NB01-11574",
+   "name": "STC COREA LUMINOUS OPTIMISTIC GLOW ROSEMARY HYDRATING SHAMPOO 600PCS STC COREA L",
+   "routing": "R06",
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 327.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.327
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--NBC01-11625",
+   "name": "STC LABEL CHICKEN",
+   "routing": "R04",
+   "layout_qty_pcs": 15,
+   "layout_width": 330.0,
+   "layout_length": 439.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.439
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--OMC01-09840",
+   "name": "STC HELLOZY FEMININE SPRAY",
+   "routing": "R05",
+   "layout_qty_pcs": 20,
+   "layout_width": 330.0,
+   "layout_length": 394.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---07953",
+     "qty": 0.394
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.394
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--OMC01-11646",
+   "name": "STC REEKUL ECLIPSE BLACK SHAMPOO ( NEW DESAIN )",
+   "routing": "R07",
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 371.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.33
+    },
+    {
+     "sequence": 11,
+     "material": "20--05383",
+     "qty": 0.33
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--OMC01-11657",
+   "name": "STC ZAVIELLE SOFT GLOW DAY CREAM = 500PCS STC ZAVIELLE NOURISHING GLOW NIGHT CRE",
+   "routing": "R05",
+   "layout_qty_pcs": 33,
+   "layout_width": 330.0,
+   "layout_length": 426.5,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.4265
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.4265
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--OSC-11606",
+   "name": "STC A Basic Linen Spray Unwind _Design 2026",
+   "routing": "R31",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 455.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.455
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.455
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--PG01-11661",
+   "name": "STC PG JAR UK 2,5 X18",
+   "routing": null,
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 420.0,
+   "diecut_code": "DC001",
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.42
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--POW01-11614",
+   "name": "Stc Omega POW ( Roll)",
+   "routing": "R22",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 387.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---07953",
+     "qty": 0.387
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.387
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--RSR01-11598",
+   "name": "STC YELO MATCHA MILK CHEESE",
+   "routing": "R05",
+   "layout_qty_pcs": 15,
+   "layout_width": 330.0,
+   "layout_length": 394.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.394
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.394
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SMR01-11512",
+   "name": "STC Gayo Elixir @1000 Rio Brilhante @1000 Special Reserve @1000 Abssinia @1000 B",
+   "routing": "R26",
+   "layout_qty_pcs": 25,
+   "layout_width": 330.0,
+   "layout_length": 419.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.419
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SMS01-05657",
+   "name": "STC Propolis Mint Hook",
+   "routing": "R14",
+   "layout_qty_pcs": 30,
+   "layout_width": 330.0,
+   "layout_length": 419.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [
+    "Emas Kilap HH 101"
+   ],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.419
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.419
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SPN01-07100",
+   "name": "BEAUTECH ACNE MORNING CARE - 5000 BEAUTECH ACNE DAILY PROTECTION - 3000 BEAUTECH",
+   "routing": null,
+   "layout_qty_pcs": 15,
+   "layout_width": 33.0,
+   "layout_length": 8.0,
+   "diecut_code": "XXX91",
+   "unlock": true,
+   "hotprint": [
+    "XXX92"
+   ],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "05-04-AML01-03756",
+     "qty": 7000.0
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SPN01-11436",
+   "name": "STC TUTUP FACE POWDER",
+   "routing": "R31",
+   "layout_qty_pcs": 54,
+   "layout_width": 330.0,
+   "layout_length": 431.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.431
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.431
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SPN01-11585",
+   "name": "DERMAPEUTIC SUNDATION NATURAL NUDE RADIANCE - 3800 DERMAPEUTIC ALOESOOTH - 760 D",
+   "routing": "R31",
+   "layout_qty_pcs": 30,
+   "layout_width": 330.0,
+   "layout_length": 443.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02956",
+     "qty": 0.443
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.443
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SPN01-11622",
+   "name": "STC DERMAPEUTIC SUNCARE DAILY PROTECTION (NEW DESIGN)",
+   "routing": "R31",
+   "layout_qty_pcs": 30,
+   "layout_width": 330.0,
+   "layout_length": 443.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02956",
+     "qty": 0.443
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.443
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SRN01-11582",
+   "name": "STC QUEENTA",
+   "routing": "R03",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 479.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.479
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.479
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SS101-11547",
+   "name": "Stc Blank A5",
+   "routing": "R29",
+   "layout_qty_pcs": 4,
+   "layout_width": 330.0,
+   "layout_length": 427.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.427
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SS101-11548",
+   "name": "Stc Logo A6",
+   "routing": "R29",
+   "layout_qty_pcs": 8,
+   "layout_width": 330.0,
+   "layout_length": 427.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.427
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SSI01-10809",
+   "name": "STC BADARU ARABICA COFFEE - 220GR + 10%",
+   "routing": "R05",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 431.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.431
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.431
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-06008",
+   "name": "STC HB MCWHITENING TAMBAH LOGO HALAL",
+   "routing": "R11",
+   "layout_qty_pcs": 4,
+   "layout_width": 330.0,
+   "layout_length": 317.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02956",
+     "qty": 0.317
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.0
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.317
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-10824",
+   "name": "STC ELFISHASKIN FACIAL WASH HOTPRINT",
+   "routing": null,
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 369.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.369
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.369
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.369
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-10825",
+   "name": "STC ELFISHASKIN JELLY BOOSTER HOTPRINT",
+   "routing": null,
+   "layout_qty_pcs": 16,
+   "layout_width": 330.0,
+   "layout_length": 323.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [
+    "HH 101"
+   ],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.323
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.0
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.0
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11122",
+   "name": "STC MUTIYHIN TONER",
+   "routing": "R05",
+   "layout_qty_pcs": 15,
+   "layout_width": 330.0,
+   "layout_length": 337.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.337
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR--IDC01-02984",
+     "qty": 0.337
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11123",
+   "name": "STC MUTIYHIN FACIAL WASH",
+   "routing": "R05",
+   "layout_qty_pcs": 15,
+   "layout_width": 330.0,
+   "layout_length": 377.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.337
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.337
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11124",
+   "name": "STC MUTIYHIN NIGHT CREAM , STC MUTIYHIN DAY CREAM",
+   "routing": "R05",
+   "layout_qty_pcs": 36,
+   "layout_width": 330.0,
+   "layout_length": 476.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.476
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.476
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11575",
+   "name": "STC FF FENNY FRANS MIRACLE BRIGHTEN ALL IN ONE CREAM",
+   "routing": "R05",
+   "layout_qty_pcs": 22,
+   "layout_width": 330.0,
+   "layout_length": 320.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.32
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.32
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11576",
+   "name": "STC FF FENNY FRANS MIRACLE BRIGHTEN BULAT BAWAH",
+   "routing": "R05",
+   "layout_qty_pcs": 126,
+   "layout_width": 330.0,
+   "layout_length": 475.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.475
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR--CEC01-02997",
+     "qty": 0.475
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11577",
+   "name": "STC FF FENNY FRANS MIRACLE BRIGHTEN FW",
+   "routing": "R05",
+   "layout_qty_pcs": 15,
+   "layout_width": 330.0,
+   "layout_length": 377.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "20--11667",
+     "qty": 0.377
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.377
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11578",
+   "name": "STC FF FENNY FRANS MIRACLE BRIGHTEN TONER",
+   "routing": "R05",
+   "layout_qty_pcs": 16,
+   "layout_width": 330.0,
+   "layout_length": 423.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.423
+    },
+    {
+     "sequence": 11,
+     "material": "06-SPR--IDC01-02984",
+     "qty": 0.423
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11595",
+   "name": "STC FF FENNY FRANS Intensive Treatment Whitening Serum",
+   "routing": "R05",
+   "layout_qty_pcs": 28,
+   "layout_width": 330.0,
+   "layout_length": 467.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.467
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.467
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11608",
+   "name": "stc losaskot vit c15 serum juli 2026",
+   "routing": "R05",
+   "layout_qty_pcs": 30,
+   "layout_width": 330.0,
+   "layout_length": 464.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "18--06356",
+     "qty": 0.464
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.464
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--TIO01-11643",
+   "name": "stc Sheriz - Hydra Plump Body Toner ukuran baru",
+   "routing": null,
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 374.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.374
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.374
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--UDH01-11658",
+   "name": "STC ALDOVENT FACIAL WASH DEPAN = 5000PCS , STC ALDOVENT FACIAL WASH BELAKANG = 5",
+   "routing": "R31",
+   "layout_qty_pcs": 90,
+   "layout_width": 330.0,
+   "layout_length": 449.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.449
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.449
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--WA01-11517",
+   "name": "STC DARK CHOCOLATE",
+   "routing": "R31",
+   "layout_qty_pcs": 330,
+   "layout_width": 330.0,
+   "layout_length": 461.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.461
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.461
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--WIN01-04099",
+   "name": "Sticker Gradient Candle (Grey) uk 55x211mm N3_Original Home",
+   "routing": "R29",
+   "layout_qty_pcs": 10,
+   "layout_width": 330.0,
+   "layout_length": 429.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.429
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--WLR01-02017",
+   "name": "stc warung larris",
+   "routing": "R16",
+   "layout_qty_pcs": 4,
+   "layout_width": 330.0,
+   "layout_length": 153.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.153
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.0
+    }
+   ],
+   "bom_missing_code": 0
+  }
+ ]
+}

@@ -26,7 +26,7 @@
     'website': "https://sprint.co.id",
 
     'category': 'Manufacturing',
-    'version': '1.5.1',
+    'version': '1.6',
 
     'depends': ['base', 'sale', 'product', 'stock', 'mrp', 'lpj_sales', 'lpj_product'],
 
@@ -42,6 +42,7 @@
         'views/production_settings_view.xml',
         'views/design_kanban_view.xml',
         'views/menu.xml',
+        'data/master_loader.xml',
     ],
     'pre_init_hook': 'pre_init_hook',
     'post_init_hook': 'post_init_hook',

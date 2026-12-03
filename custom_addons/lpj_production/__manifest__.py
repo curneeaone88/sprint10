@@ -31,7 +31,7 @@
     'website': "https://sprint.co.id",
 
     'category': 'Manufacturing',
-    'version': '2.15',
+    'version': '2.16.2',
 
     # mrp: reuse mrp.workcenter sebagai Master Mesin (bukan pakai alur MRP/MO,
     # dan bukan pakai mrp.routing -- Master Routing custom, lihat models/routing.py)
@@ -40,6 +40,7 @@
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
+        'data/company_settings.xml',
         'security/reference_access.xml',
         'data/ir_sequence.xml',
         'views/qc_checklist_view.xml',

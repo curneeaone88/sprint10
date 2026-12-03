@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Isi master awal (Kategori Proses, Mesin, Routing, Aktivitas QC, data
+         produksi produk) dari data/master_data.json. Hanya berjalan SAAT
+         INSTALL (noupdate) dan hanya membuat yang belum ada. Bisa dijalankan
+         ulang manual lewat tombol di Pengaturan Produksi. -->
+    <data noupdate="1">
+        <function model="lpj.master.loader" name="load_all"/>
+    </data>
+</odoo>
