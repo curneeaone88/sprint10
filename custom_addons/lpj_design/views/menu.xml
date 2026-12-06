@@ -37,6 +37,10 @@
     <menuitem id="menu_design_qc_item_template" name="Master Aktivitas QC"
               parent="menu_design_config" action="action_qc_item_template" sequence="30"/>
 
+    <menuitem id="menu_design_resync" name="Sinkron Status Desain"
+              parent="menu_design_config" action="action_design_resync" sequence="95"
+              groups="lpj_design.group_design_manager"/>
+
     <menuitem id="menu_design_settings" name="Pengaturan Produksi"
               parent="menu_design_config" action="action_production_settings" sequence="90"
               groups="lpj_design.group_design_manager"/>

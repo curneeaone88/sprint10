@@ -16,6 +16,18 @@ class SaleOrderDesign(models.Model):
         self.mapped('order_line')._init_design_status()
         return res
 
+    @api.multi
+    def action_cancel(self):
+        res = super(SaleOrderDesign, self).action_cancel()
+        # Batal -> status desain direset (kecuali item yang sudah punya OK),
+        # supaya Confirm ulang dinilai dari awal sesuai kelengkapan data produk.
+        lines = self.mapped('order_line').filtered(
+            lambda l: l.x_design_status != 'na' and not (
+                'ok_ids' in l._fields and l.ok_ids))
+        lines.sudo().with_context(design_status_internal=True).write(
+            {'x_design_status': 'na'})
+        return res
+
 
 class SaleOrderLineDesign(models.Model):
     _inherit = 'sale.order.line'
@@ -61,6 +73,31 @@ class SaleOrderLineDesign(models.Model):
                 status = 'outstanding'
             line.sudo().with_context(design_status_internal=True).write(
                 {'x_design_status': status})
+
+    @api.model
+    def action_resync_design_status(self):
+        """Nilai ulang Status Desain item SO yang SUDAH confirm tanpa perlu
+        cancel/confirm ulang. Hanya item yang punya SQ, belum terkirim dan
+        belum punya OK:
+        - status belum ada (Tidak Perlu Desain) + data produk belum lengkap
+          -> Outstanding; sudah lengkap -> Selesai
+        - status Selesai tapi data produk (Routing/Layout) ternyata belum
+          lengkap -> kembali Outstanding
+        Item yang sedang Outstanding / Sedang Dikerjakan tidak diubah."""
+        lines = self.sudo().search([
+            ('order_id.state', 'in', ['sale', 'done']),
+            ('x_design_status', 'in', ['na', 'done']),
+            ('x_sq', '!=', False), ('product_id', '!=', False),
+            ('qty_delivered', '=', 0)])
+        if 'ok_ids' in self._fields:
+            lines = lines.filtered(lambda l: not l.ok_ids)
+        back = lines.filtered(
+            lambda l: l.x_design_status == 'done'
+            and l.product_id.product_tmpl_id._get_design_missing())
+        back.with_context(design_status_internal=True).write(
+            {'x_design_status': 'outstanding'})
+        lines.filtered(lambda l: l.x_design_status == 'na')._init_design_status()
+        return self.env.ref('lpj_design.action_design_status').read()[0]
 
     @api.model
     def read_group(self, domain, fields, groupby, offset=0, limit=None,

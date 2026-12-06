@@ -35,3 +35,6 @@ access_lpj_production_qc_notok_wizard_supervisor,lpj.production.qc.notok.wizard 
 access_lpj_production_qc_notok_wizard_manager,lpj.production.qc.notok.wizard manager,model_lpj_production_qc_notok_wizard,lpj_product.group_produksi_manager,1,1,1,1
 access_lpj_production_ok_hotprint_readonly,lpj.production.ok.hotprint readonly,model_lpj_production_ok_hotprint,lpj_product.group_produksi_user_readonly,1,0,0,0
 access_lpj_production_ok_hotprint_user,lpj.production.ok.hotprint user,model_lpj_production_ok_hotprint,lpj_product.group_produksi_user,1,1,1,1
+access_lpj_production_ok_design,lpj.production.ok design read,model_lpj_production_ok,lpj_design.group_design_user,1,0,0,0
+access_lpj_production_ok_line_design,lpj.production.ok.line design read,model_lpj_production_ok_line,lpj_design.group_design_user,1,0,0,0
+access_lpj_production_ok_hotprint_design,lpj.production.ok.hotprint design read,model_lpj_production_ok_hotprint,lpj_design.group_design_user,1,0,0,0

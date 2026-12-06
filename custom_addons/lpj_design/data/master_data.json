@@ -1814,7 +1814,7 @@
    "layout_width": 330.0,
    "layout_length": 475.0,
    "diecut_code": null,
-   "unlock": false,
+   "unlock": true,
    "hotprint": [],
    "bom": [
     {
@@ -1935,6 +1935,25 @@
    "bom_missing_code": 0
   },
   {
+   "code": "06-SPR---09488",
+   "name": "STIKER SOUR SALLY 1 kg 7x10 - 0725 (Genmatcha)",
+   "routing": "R29",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 415.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--CEC01-02905",
+     "qty": 0.415
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
    "code": "06-SPR---09560",
    "name": "STC Glawfy Gluta Opaline",
    "routing": "R03",
@@ -1980,23 +1999,25 @@
   {
    "code": "06-SPR---10078",
    "name": "STC Star Village SUN FLOWER 500ML",
-   "routing": null,
-   "layout_qty_pcs": 0,
-   "layout_width": 33.0,
-   "layout_length": 0,
+   "routing": "R10",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 440.0,
    "diecut_code": null,
-   "unlock": false,
-   "hotprint": [],
+   "unlock": true,
+   "hotprint": [
+    "HH 101"
+   ],
    "bom": [
     {
      "sequence": 10,
      "material": "14--11666",
-     "qty": 0.0
+     "qty": 0.44
     },
     {
      "sequence": 11,
      "material": "06-SPR--CEC01-02905",
-     "qty": 0.0
+     "qty": 0.44
     }
    ],
    "bom_missing_code": 0
@@ -2198,6 +2219,25 @@
    "bom_missing_code": 0
   },
   {
+   "code": "06-SPR---11434",
+   "name": "Stiker Size Fisher King SE 5L , Stiker Size Fisher King 16/20",
+   "routing": "R29",
+   "layout_qty_pcs": 240,
+   "layout_width": 330.0,
+   "layout_length": 479.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.479
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
    "code": "06-SPR---11472",
    "name": "STC HIQWEEN BULAT Shining Glow Day Cream",
    "routing": "R05",
@@ -2236,6 +2276,25 @@
      "sequence": 10,
      "material": "06-SPR---02831",
      "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR---11543",
+   "name": "STC MC Pacific West cup Jumbolump, Clawmeat",
+   "routing": "R29",
+   "layout_qty_pcs": 32,
+   "layout_width": 330.0,
+   "layout_length": 415.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.415
     }
    ],
    "bom_missing_code": 0
@@ -3234,6 +3293,30 @@
    "bom_missing_code": 0
   },
   {
+   "code": "06-SPR--BJA01-11400",
+   "name": "STIKER DISPENSER HOTEL PANGERAN PEKANBARU SHAMPOO 17 PCS, STIKER DISPENSER HOTEL",
+   "routing": "R05",
+   "layout_qty_pcs": 6,
+   "layout_width": 330.0,
+   "layout_length": 371.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.371
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.371
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
    "code": "06-SPR--BJA01-11607",
    "name": "STIKER INGREDIENT",
    "routing": "R06",
@@ -3248,6 +3331,30 @@
      "sequence": 10,
      "material": "06-SPR---02956",
      "qty": 0.467
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--BJA01-11629",
+   "name": "STIKER BJA HAND SOAP REFILL 5 LITER 2000PCS,  STIKER BJA BATH FOAM REFILL 5 LITE",
+   "routing": "R05",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 415.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.415
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.415
     }
    ],
    "bom_missing_code": 0
@@ -3301,6 +3408,58 @@
    "bom_missing_code": 0
   },
   {
+   "code": "06-SPR--CEC01-11762",
+   "name": "Stiker Bewhite - Cleanser Foam AC 100ml BARU - BUKAN REPEAT",
+   "routing": "R31",
+   "layout_qty_pcs": 0,
+   "layout_width": 330.0,
+   "layout_length": 0.0,
+   "diecut_code": null,
+   "unlock": false,
+   "hotprint": [],
+   "bom": [],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--CEC01-11762",
+   "name": "Stiker Bewhite - Cleanser Foam AC 100ml BARU - BUKAN REPEAT",
+   "routing": "R31",
+   "layout_qty_pcs": 0,
+   "layout_width": 330.0,
+   "layout_length": 0.0,
+   "diecut_code": null,
+   "unlock": false,
+   "hotprint": [],
+   "bom": [],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--CEC01-11762",
+   "name": "Stiker Bewhite - Cleanser Foam AC 100ml BARU - BUKAN REPEAT",
+   "routing": "R31",
+   "layout_qty_pcs": 0,
+   "layout_width": 330.0,
+   "layout_length": 0.0,
+   "diecut_code": null,
+   "unlock": false,
+   "hotprint": [],
+   "bom": [],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--CEC01-11762]",
+   "name": "Stiker Bewhite - Cleanser Foam AC 100ml BARU - BUKAN REPEAT",
+   "routing": "R31",
+   "layout_qty_pcs": 0,
+   "layout_width": 330.0,
+   "layout_length": 0.0,
+   "diecut_code": null,
+   "unlock": false,
+   "hotprint": [],
+   "bom": [],
+   "bom_missing_code": 0
+  },
+  {
    "code": "06-SPR--CKK01-11545",
    "name": "STC PINNAPPLE HOT FOIL",
    "routing": "R13",
@@ -3339,6 +3498,25 @@
      "sequence": 10,
      "material": "AST-IK---02955",
      "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--DNC01-07756",
+   "name": "STC PUTIH POLOS KECIL NEW DESIGN FULLCUT",
+   "routing": "R29",
+   "layout_qty_pcs": 9,
+   "layout_width": 330.0,
+   "layout_length": 461.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "AST-IK---02955",
+     "qty": 0.0
     }
    ],
    "bom_missing_code": 0
@@ -3397,6 +3575,30 @@
    "bom_missing_code": 0
   },
   {
+   "code": "06-SPR--ENK01-05721",
+   "name": "STC DR AIRA Brightening&Glowing - Day Cream Ukuran Baru",
+   "routing": "R31",
+   "layout_qty_pcs": 28,
+   "layout_width": 330.0,
+   "layout_length": 317.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--VCI01-02817",
+     "qty": 0.317
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.317
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
    "code": "06-SPR--ENK01-09595",
    "name": "STC DR AIRA Brightening&Glowing - Toner",
    "routing": "R31",
@@ -3440,6 +3642,30 @@
      "sequence": 11,
      "material": "20--11667",
      "qty": 0.415
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--ENK01-11592",
+   "name": "STC  JAWHARAH SKIN Whitening Body Lotion (Pot)",
+   "routing": "R31",
+   "layout_qty_pcs": 12,
+   "layout_width": 330.0,
+   "layout_length": 309.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.309
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.309
     }
    ],
    "bom_missing_code": 0
@@ -3565,6 +3791,30 @@
    "bom_missing_code": 0
   },
   {
+   "code": "06-SPR--FKI01-11651",
+   "name": "Stc Obat ijo 15 ML, Stc Larva Pro 15 ML,Stc Obat Biru 15 ML, Stc Obat Kuning 15 ",
+   "routing": "R03",
+   "layout_qty_pcs": 41,
+   "layout_width": 330.0,
+   "layout_length": 447.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR--WIN01-03020",
+     "qty": 0.447
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.447
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
    "code": "06-SPR--FKI01-11652",
    "name": "Stc Obat Ijo PDAM 15 ML, Stc Obat Biru PDAM 15 ML, Stc Obat Kuning PDAM 15 ML",
    "routing": "R31",
@@ -3632,6 +3882,30 @@
      "sequence": 11,
      "material": "20--11667",
      "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--FKI01-11655",
+   "name": "Stc Ultra LIquid 250 ML, Stc Catappa Liquid 250 ML",
+   "routing": "R30",
+   "layout_qty_pcs": 16,
+   "layout_width": 330.0,
+   "layout_length": 471.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.471
+    },
+    {
+     "sequence": 11,
+     "material": "20--11667",
+     "qty": 0.471
     }
    ],
    "bom_missing_code": 0
@@ -4149,6 +4423,37 @@
      "sequence": 11,
      "material": "20--11665",
      "qty": 0.419
+    }
+   ],
+   "bom_missing_code": 0
+  },
+  {
+   "code": "06-SPR--SMS01-05656",
+   "name": "STC Stars Propolis",
+   "routing": "R19",
+   "layout_qty_pcs": 18,
+   "layout_width": 330.0,
+   "layout_length": 251.0,
+   "diecut_code": null,
+   "unlock": true,
+   "hotprint": [
+    "HH 101"
+   ],
+   "bom": [
+    {
+     "sequence": 10,
+     "material": "06-SPR---02831",
+     "qty": 0.251
+    },
+    {
+     "sequence": 11,
+     "material": "14--11666",
+     "qty": 0.251
+    },
+    {
+     "sequence": 11,
+     "material": "20--11665",
+     "qty": 0.251
     }
    ],
    "bom_missing_code": 0

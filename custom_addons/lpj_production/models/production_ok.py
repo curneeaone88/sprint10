@@ -647,6 +647,8 @@ class ProductionOk(models.Model):
                 vals['duedate_renego'] = vals['duedate_kirim']
 
         record = super(ProductionOk, self).create(vals)
+        if self.env.context.get('lpj_import'):
+            return record
         try:
             with self.env.cr.savepoint():
                 record.sudo().message_post(
@@ -1085,6 +1087,8 @@ class ProductionOkLine(models.Model):
         (jumlah tidak mungkin bertambah). Dibandingkan per jenis (meter lari
         dengan meter lari, pcs dengan pcs) terhadap tahap terdekat sebelumnya
         yang sudah terisi."""
+        if self.env.context.get('lpj_import'):
+            return
         eps = 0.000001
         for ok in self.mapped('ok_id'):
             last = {}

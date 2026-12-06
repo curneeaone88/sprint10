@@ -135,6 +135,13 @@
         <field name="help">Item SO yang punya SQ dan perlu dilengkapi data produknya (Routing, Layout) oleh tim Desain sebelum bisa dibuatkan OK.</field>
     </record>
 
+    <record id="action_design_resync" model="ir.actions.server">
+        <field name="name">Sinkron Status Desain</field>
+        <field name="model_id" ref="sale.model_sale_order_line"/>
+        <field name="state">code</field>
+        <field name="code">action = env['sale.order.line'].action_resync_design_status()</field>
+    </record>
+
     <!-- Master Produk untuk tim Desain: melengkapi Routing, Layout, BOM, atau
          menambah produk/bahan baku baru (yang dipakai di BOM). -->
     <record id="action_design_product" model="ir.actions.act_window">

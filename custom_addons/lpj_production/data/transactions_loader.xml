@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Salin transaksi awal dari DB trial (user & Login Operator, Status Desain,
+         OK beserta tahapan/QC/histori) dari data/transactions.json. Hanya saat
+         INSTALL (noupdate) dan hanya membuat yang belum ada. -->
+    <data noupdate="1">
+        <function model="lpj.transaction.loader" name="load_all"/>
+    </data>
+</odoo>
