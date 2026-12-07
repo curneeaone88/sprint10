@@ -19,3 +19,11 @@ access_lpj_product_hotprint_ro,lpj_product_hotprint ro,model_lpj_product_hotprin
 access_lpj_product_hotprint_du,lpj_product_hotprint du,model_lpj_product_hotprint,group_design_user,1,1,1,1
 access_lpj_product_hotprint_dm,lpj_product_hotprint dm,model_lpj_product_hotprint,group_design_manager,1,1,1,1
 access_lpj_product_hotprint_internal,lpj_product_hotprint internal read,model_lpj_product_hotprint,base.group_user,1,0,0,0
+access_lpj_diecut_code_ro,lpj_diecut_code ro,model_lpj_diecut_code,lpj_product.group_produksi_user_readonly,1,0,0,0
+access_lpj_diecut_code_internal,lpj_diecut_code internal read,model_lpj_diecut_code,base.group_user,1,0,0,0
+access_lpj_diecut_code_du,lpj_diecut_code du,model_lpj_diecut_code,group_design_user,1,1,1,0
+access_lpj_diecut_code_dm,lpj_diecut_code dm,model_lpj_diecut_code,group_design_manager,1,1,1,1
+access_lpj_hotprint_code_ro,lpj_hotprint_code ro,model_lpj_hotprint_code,lpj_product.group_produksi_user_readonly,1,0,0,0
+access_lpj_hotprint_code_internal,lpj_hotprint_code internal read,model_lpj_hotprint_code,base.group_user,1,0,0,0
+access_lpj_hotprint_code_du,lpj_hotprint_code du,model_lpj_hotprint_code,group_design_user,1,1,1,0
+access_lpj_hotprint_code_dm,lpj_hotprint_code dm,model_lpj_hotprint_code,group_design_manager,1,1,1,1

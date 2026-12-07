@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_diecut_code_tree" model="ir.ui.view">
+        <field name="name">lpj.diecut.code.tree</field>
+        <field name="model">lpj.diecut.code</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="note"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_diecut_code" model="ir.actions.act_window">
+        <field name="name">Master Diecut Code</field>
+        <field name="res_model">lpj.diecut.code</field>
+        <field name="view_mode">tree</field>
+        <field name="help">Daftar kode diecut. Dipilih di Master Product (satu kode per produk).</field>
+    </record>
+
+    <record id="view_hotprint_code_tree" model="ir.ui.view">
+        <field name="name">lpj.hotprint.code.tree</field>
+        <field name="model">lpj.hotprint.code</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="note"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_hotprint_code" model="ir.actions.act_window">
+        <field name="name">Master Hotprint Code</field>
+        <field name="res_model">lpj.hotprint.code</field>
+        <field name="view_mode">tree</field>
+        <field name="help">Daftar kode hotprint. Satu produk / OK boleh memilih lebih dari satu.</field>
+    </record>
+
+    <menuitem id="menu_design_diecut_code" name="Master Diecut Code"
+              parent="menu_design_config" action="action_diecut_code" sequence="32"/>
+    <menuitem id="menu_design_hotprint_code" name="Master Hotprint Code"
+              parent="menu_design_config" action="action_hotprint_code" sequence="34"/>
+</odoo>

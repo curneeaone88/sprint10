@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
+from odoo.addons.lpj_design.models.code_master import sync_diecut_vals, sync_hotprint_vals
 
 _logger = logging.getLogger(__name__)
 
@@ -175,7 +176,10 @@ class ProductionOk(models.Model):
         selection='_selection_x_satuan', string='Satuan')
     x_type_roll_id = fields.Many2one('x.config_typeroll_product', string='Type Roll')
     x_diecut_id = fields.Many2one('x.config_diecut', string='Diecut')
-    x_diecut_code = fields.Char(string='Diecut Code')
+    x_diecut_code_id = fields.Many2one(
+        'lpj.diecut.code', string='Diecut Code',
+        help="Diisi dari Master Product, bisa diganti per OK (pilih dari Master Diecut Code).")
+    x_diecut_code = fields.Char(string='Diecut Code (teks)', readonly=True)
     x_hotprint_ids = fields.One2many(
         'lpj.production.ok.hotprint', 'ok_id', string='Hotprint Code',
         help="Diisi otomatis dari Master Product saat OK dibuat; bisa diubah "
@@ -507,6 +511,8 @@ class ProductionOk(models.Model):
 
     @api.multi
     def write(self, vals):
+        if 'x_diecut_code_id' in vals or 'x_diecut_code' in vals:
+            vals = sync_diecut_vals(self.env, vals)
         if 'state' in vals and not self.env.context.get('ok_internal'):
             raise UserError(_(
                 "Status OK tidak bisa diubah dengan cara digeser/diklik di "
@@ -646,6 +652,7 @@ class ProductionOk(models.Model):
             if vals.get('duedate_kirim') and not vals.get('duedate_renego'):
                 vals['duedate_renego'] = vals['duedate_kirim']
 
+        vals = sync_diecut_vals(self.env, vals)
         record = super(ProductionOk, self).create(vals)
         if self.env.context.get('lpj_import'):
             return record
@@ -1634,4 +1641,17 @@ class ProductionOkHotprint(models.Model):
         'lpj.production.ok', string='Order Kerja', required=True,
         ondelete='cascade', index=True)
     sequence = fields.Integer(default=10)
-    name = fields.Char(string='Hotprint Code', required=True)
+    code_id = fields.Many2one(
+        'lpj.hotprint.code', string='Hotprint Code',
+        help="Pilih dari Master Hotprint Code.")
+    name = fields.Char(string='Hotprint Code (teks)', readonly=True)
+
+    @api.model
+    def create(self, vals):
+        return super(ProductionOkHotprint, self).create(sync_hotprint_vals(self.env, vals))
+
+    @api.multi
+    def write(self, vals):
+        if 'code_id' in vals or 'name' in vals:
+            vals = sync_hotprint_vals(self.env, vals)
+        return super(ProductionOkHotprint, self).write(vals)

@@ -2,6 +2,8 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
+from .code_master import sync_diecut_vals, sync_hotprint_vals
+
 
 class ProductCategory(models.Model):
     _inherit = 'product.category'
@@ -27,7 +29,12 @@ class ProductTemplate(models.Model):
     #
     # Diecut Code & Hotprint Code BELUM ADA di master product -- baru
     # ditambahkan di sini sesuai permintaan.
-    x_diecut_code = fields.Char(string='Diecut Code')
+    x_diecut_code_id = fields.Many2one(
+        'lpj.diecut.code', string='Diecut Code',
+        help="Pilih dari Master Diecut Code (Desain > Konfigurasi).")
+    x_diecut_code = fields.Char(
+        string='Diecut Code (teks)', readonly=True,
+        help="Salinan teks dari pilihan Diecut Code, dipakai laporan/OK.")
     x_hotprint_ids = fields.One2many(
         'lpj.product.hotprint', 'product_tmpl_id', string='Hotprint Code',
         help="Satu produk bisa punya lebih dari satu Hotprint Code.")
@@ -68,6 +75,17 @@ class ProductTemplate(models.Model):
         help="Daftar bahan baku sederhana yang dipakai produk ini, dipakai untuk "
              "hitung konsumsi bahan & auto stock.picking saat OK divalidasi Done.")
 
+    @api.model
+    def create(self, vals):
+        return super(ProductTemplate, self).create(
+            sync_diecut_vals(self.env, vals))
+
+    @api.multi
+    def write(self, vals):
+        if 'x_diecut_code_id' in vals or 'x_diecut_code' in vals:
+            vals = sync_diecut_vals(self.env, vals)
+        return super(ProductTemplate, self).write(vals)
+
     @api.multi
     @api.depends('x_hotprint_ids.name', 'x_hotprint_ids.sequence')
     def _compute_x_hotprint_code(self):
@@ -98,7 +116,9 @@ class ProductTemplate(models.Model):
             'x_type_roll_id': self.x_type_roll.id if self.x_type_roll else False,
             'x_diecut_id': self.x_diecut.id if self.x_diecut else False,
             'x_diecut_code': self.x_diecut_code,
-            'x_hotprint_ids': [(0, 0, {'sequence': h.sequence, 'name': h.name})
+            'x_diecut_code_id': self.x_diecut_code_id.id,
+            'x_hotprint_ids': [(0, 0, {'sequence': h.sequence, 'code_id': h.code_id.id,
+                                       'name': h.name})
                                for h in self.x_hotprint_ids.sorted(lambda h: (h.sequence, h.id))],
             'x_feature_ids': [(6, 0, self.x_feature.ids)],
         }
@@ -170,4 +190,17 @@ class ProductHotprint(models.Model):
         'product.template', string='Produk', required=True,
         ondelete='cascade', index=True)
     sequence = fields.Integer(default=10)
-    name = fields.Char(string='Hotprint Code', required=True)
+    code_id = fields.Many2one(
+        'lpj.hotprint.code', string='Hotprint Code',
+        help="Pilih dari Master Hotprint Code (Desain > Konfigurasi).")
+    name = fields.Char(string='Hotprint Code (teks)', readonly=True)
+
+    @api.model
+    def create(self, vals):
+        return super(ProductHotprint, self).create(sync_hotprint_vals(self.env, vals))
+
+    @api.multi
+    def write(self, vals):
+        if 'code_id' in vals or 'name' in vals:
+            vals = sync_hotprint_vals(self.env, vals)
+        return super(ProductHotprint, self).write(vals)
