@@ -58,7 +58,15 @@
                         <group>
                             <field name="sale_order_id" readonly="1"/>
                             <field name="partner_id" readonly="1"/>
-                            <field name="product_id" readonly="1"/>
+                            <field name="sale_order_line_id" invisible="1"/>
+                            <field name="product_id"
+                                   attrs="{'readonly': ['|', ('sale_order_line_id', '!=', False), ('state', '!=', 'draft')],
+                                           'required': [('sale_order_line_id', '=', False)]}"
+                                   options="{'no_create': True}"/>
+                            <field name="manual_reason"
+                                   attrs="{'invisible': [('sale_order_line_id', '!=', False)],
+                                           'required': [('sale_order_line_id', '=', False), ('state', '!=', 'draft')]}"
+                                   placeholder="Wajib diisi sebelum Confirm (mis. sample, tes warna, pesanan tanpa SO)"/>
                             <field name="qty_plan"/>
                             <field name="tolerance_pct"/>
                             <field name="qty_plan_tol" readonly="1"/>
@@ -72,6 +80,8 @@
                             <field name="routing_id"/>
                             <field name="routing_display" readonly="1"/>
                             <field name="order_type"/>
+                            <field name="reprint_reason" attrs="{'invisible': [('order_type', '!=', 'reprint')]}"/>
+                            <field name="retur_ref" attrs="{'invisible': [('order_type', '!=', 'reprint')]}"/>
                         </group>
                         <group>
                             <field name="responsible_id"/>
@@ -449,11 +459,11 @@
                     <t t-name="kanban-box">
                         <!-- Biru = Repeat, Kuning = New -->
                         <div t-attf-class="oe_kanban_card oe_kanban_global_click"
-                             t-attf-style="border-left: 6px solid #{record.order_type.raw_value == 'repeat' ? '#2f80ed' : '#f2c200'}; background-color: #{record.order_type.raw_value == 'repeat' ? '#e3f0ff' : '#fff6cc'};">
+                             t-attf-style="border-left: 6px solid #{record.order_type.raw_value == 'reprint' ? '#e74c3c' : (record.order_type.raw_value == 'repeat' ? '#2f80ed' : '#f2c200')}; background-color: #{record.order_type.raw_value == 'reprint' ? '#fde4e1' : (record.order_type.raw_value == 'repeat' ? '#e3f0ff' : '#fff6cc')};">
                             <div class="oe_kanban_content">
                                 <strong><field name="name"/></strong>
                                 <span class="pull-right label"
-                                      t-attf-style="color: #fff; background-color: #{record.order_type.raw_value == 'repeat' ? '#2f80ed' : '#d9a400'};">
+                                      t-attf-style="color: #fff; background-color: #{record.order_type.raw_value == 'reprint' ? '#c0392b' : (record.order_type.raw_value == 'repeat' ? '#2f80ed' : '#d9a400')};">
                                     <field name="order_type"/>
                                 </span>
                                 <div><field name="partner_id"/></div>

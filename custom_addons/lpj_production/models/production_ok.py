@@ -50,7 +50,7 @@ def _changes_html(rec, names, old):
 
 
 OK_LOG_FIELDS = [
-    'state', 'order_type', 'routing_id', 'qty_plan', 'tolerance_pct',
+    'state', 'order_type', 'reprint_reason', 'retur_ref', 'manual_reason', 'product_id', 'routing_id', 'qty_plan', 'tolerance_pct',
     'qty_production', 'plan_ok', 'duedate_kirim', 'duedate_renego',
     'responsible_id', 'notes', 'x_folder_cetak', 'x_length', 'x_width',
     'x_material_id', 'x_satuan', 'x_type_roll_id', 'x_diecut_id',
@@ -82,8 +82,15 @@ class ProductionOk(models.Model):
 
     # ==== Relasi ke SO ====
     sale_order_line_id = fields.Many2one(
-        'sale.order.line', string='SO Line', required=True, ondelete='restrict',
-        help="Baris pesanan yang menjadi dasar OK ini.")
+        'sale.order.line', string='SO Line', ondelete='restrict',
+        help="Baris pesanan yang menjadi dasar OK ini. Kosong = OK Manual "
+             "(dibuat langsung dari Master Product, tanpa nomor SO).")
+    is_manual = fields.Boolean(
+        string='OK Manual', compute='_compute_is_manual', store=True,
+        help="OK yang dibuat manual dari menu Order Kerja tanpa SO.")
+    manual_reason = fields.Text(
+        string='Alasan OK Manual', copy=False,
+        help="WAJIB diisi sebelum OK Manual di-Confirm.")
     sale_order_id = fields.Many2one(
         'sale.order', string='Sales Order',
         related='sale_order_line_id.order_id', store=True, readonly=True)
@@ -91,8 +98,8 @@ class ProductionOk(models.Model):
         'res.partner', string='Customer',
         related='sale_order_id.partner_id', store=True, readonly=True)
     product_id = fields.Many2one(
-        'product.product', string='Product',
-        related='sale_order_line_id.product_id', store=True, readonly=True)
+        'product.product', string='Product', index=True,
+        help="Otomatis dari SO Line. Untuk OK Manual dipilih langsung.")
     source = fields.Char(
         string='Source', related='sale_order_line_id.x_customer_requirement',
         readonly=True, help="No. SQ (precosting) asal pesanan ini.")
@@ -100,9 +107,17 @@ class ProductionOk(models.Model):
     order_type = fields.Selection([
         ('new', 'New'),
         ('repeat', 'Repeat'),
+        ('reprint', 'Cetak Ulang'),
     ], string='Order Type', default='new', required=True,
        help="New = artwork perlu ACC customer dulu (lihat Bagian 3.1 PRD). "
             "Repeat = artwork & ACC sebelumnya masih berlaku.")
+
+    reprint_reason = fields.Text(
+        string='Alasan Cetak Ulang', copy=False,
+        help="Diisi lewat tombol Cetak Ulang di Planning OK (barang retur).")
+    retur_ref = fields.Char(
+        string='Referensi Retur', copy=False,
+        help="Opsional: nomor receipt / retur / tiket terkait (teks bebas).")
 
     # ==== OK Susulan (shortage follow-up, lihat action_validate_done) ====
     parent_ok_id = fields.Many2one(
@@ -454,7 +469,7 @@ class ProductionOk(models.Model):
                 days = comp.x_ok_ref_days_lower
             if days and days > 0:
                 return days
-        if order_type == 'repeat':
+        if order_type in ('repeat', 'reprint'):
             return comp.x_ok_ref_days_repeat or 0
         return comp.x_ok_ref_days_new or 0
 
@@ -612,8 +627,35 @@ class ProductionOk(models.Model):
         for rec in self:
             rec.followup_ok_count = len(rec.followup_ok_ids)
 
+    @api.multi
+    @api.depends('sale_order_line_id')
+    def _compute_is_manual(self):
+        for rec in self:
+            rec.is_manual = not rec.sale_order_line_id
+
+    @api.onchange('product_id')
+    def _onchange_product_manual(self):
+        if not self.sale_order_line_id:
+            tmpl = self.product_id.product_tmpl_id
+            if tmpl:
+                routing = tmpl.get_default_routing()
+                if routing:
+                    self.routing_id = routing
+
+    def _can_create_manual(self):
+        u = self.env.user
+        return bool(self.env.uid == 1 or u.has_group('lpj_production.group_ppic')
+                    or u.has_group('lpj_product.group_produksi_supervisor')
+                    or u.has_group('lpj_product.group_produksi_manager'))
+
     @api.model
     def create(self, vals):
+        if not vals.get('sale_order_line_id'):
+            if not self.env.context.get('lpj_import') and not self._can_create_manual():
+                raise UserError(_(
+                    "OK Manual (tanpa SO) hanya boleh dibuat oleh PPIC, Supervisor atau Manager."))
+            if not vals.get('product_id'):
+                raise UserError(_("OK Manual: Product wajib dipilih."))
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('lpj.production.ok') or _('New')
 
@@ -621,8 +663,28 @@ class ProductionOk(models.Model):
         # Width, Material, Satuan, Type Roll, Diecut, Diecut Code, Hotprint
         # Code, Feature) -- tetap bisa di-override manual di vals kalau
         # memang perlu beda dari master untuk job tertentu.
-        if vals.get('sale_order_line_id'):
-            sol = self.env['sale.order.line'].browse(vals['sale_order_line_id'])
+        sol = self.env['sale.order.line'].browse(vals.get('sale_order_line_id') or [])
+        if sol:
+            vals['product_id'] = sol.product_id.id
+        if not sol and vals.get('product_id'):
+            tmpl0 = self.env['product.product'].browse(vals['product_id']).product_tmpl_id
+            if not vals.get('routing_id'):
+                r0 = tmpl0.get_default_routing()
+                if r0:
+                    vals['routing_id'] = r0.id
+            for field_name, value in tmpl0.get_ok_dataform_defaults().items():
+                if not vals.get(field_name):
+                    vals[field_name] = value
+            if not vals.get('x_ref_kirim'):
+                vals['x_ref_kirim'] = self._calc_ref_kirim(
+                    self.env['sale.order'], vals.get('order_type'),
+                    self.env['lpj.routing'].browse(vals['routing_id'])
+                    if vals.get('routing_id') else self.env['lpj.routing'])
+            if not vals.get('duedate_kirim'):
+                vals['duedate_kirim'] = vals['x_ref_kirim'] + ' 00:00:00'
+            if vals.get('duedate_kirim') and not vals.get('duedate_renego'):
+                vals['duedate_renego'] = vals['duedate_kirim']
+        if sol:
             product_tmpl = sol.product_id.product_tmpl_id
             if product_tmpl:
                 defaults = product_tmpl.get_ok_dataform_defaults()
@@ -677,6 +739,11 @@ class ProductionOk(models.Model):
         manual) sebelum bisa Confirm -- OK tanpa Routing tidak ada gunanya
         karena tidak ada tahap yang bisa dikerjakan/dipantau."""
         for rec in self:
+            if rec.is_manual and not (rec.manual_reason or '').strip():
+                raise UserError(_(
+                    "OK Manual (tanpa SO) WAJIB diisi Alasan OK Manual sebelum di-Confirm."))
+            if rec.is_manual and (rec.qty_plan or 0) <= 0:
+                raise UserError(_("Qty Plan wajib diisi (lebih dari 0) sebelum di-Confirm."))
             if not rec.plan_ok:
                 raise UserError(_(
                     "Plan OK (rencana tanggal mulai produksi) wajib diisi "
@@ -870,7 +937,7 @@ class ProductionOk(models.Model):
         QWeb tetap sederhana."""
         self.ensure_one()
         from datetime import datetime
-        satuan = dict(self._fields['x_satuan'].selection).get(self.x_satuan, '') \
+        satuan = dict(self._fields['x_satuan']._description_selection(self.env)).get(self.x_satuan, '') \
             if self.x_satuan else ''
         order_type = dict(self._fields['order_type'].selection).get(self.order_type, '')
         features = u', '.join([f.display_name for f in self.x_feature_ids])
@@ -883,10 +950,12 @@ class ProductionOk(models.Model):
         info = {
             'printed_at': fields.Datetime.context_timestamp(
                 self, datetime.now()).strftime('%d-%m-%Y %H:%M'),
-            'so': self.sale_order_id.name or '',
+            'so': self.sale_order_id.name or (u'OK Manual' if self.is_manual else ''),
             'customer': self.partner_id.name or '',
             'source': self.source or '',
             'order_type': order_type,
+            'reprint_reason': self.reprint_reason or self.manual_reason or '',
+            'retur_ref': self.retur_ref or '',
             'plan_ok': self._fmt_date(self.plan_ok),
             'duedate': self._fmt_date(self.duedate_kirim, True),
             'responsible': self.responsible_id.name or '',

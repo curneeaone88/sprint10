@@ -33,7 +33,7 @@
                 <templates>
                     <t t-name="kanban-box">
                         <div class="oe_kanban_card op_card"
-                             t-attf-style="border-left: 6px solid #{record.ok_order_type.raw_value == 'repeat' ? '#2f80ed' : '#f2c200'};">
+                             t-attf-style="border-left: 6px solid #{record.ok_order_type.raw_value == 'reprint' ? '#e74c3c' : (record.ok_order_type.raw_value == 'repeat' ? '#2f80ed' : '#f2c200')};">
                             <div class="op_title">
                                 <field name="workcenter_group_id"/>
                                 <span class="pull-right label label-default"><field name="state"/></span>

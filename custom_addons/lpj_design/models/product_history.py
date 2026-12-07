@@ -59,7 +59,12 @@ class ProductTemplateHistory(models.Model):
             for l in lines)
         try:
             with self.env.cr.savepoint():
-                self.message_post(body=body, subtype='mail.mt_note')
+                # Penulis = user yang benar-benar melakukan perubahan (bukan
+                # Administrator saat penulisan lewat sudo()).
+                uid = self.env.context.get('history_uid') or self.env.uid
+                partner = self.env['res.users'].sudo().browse(uid).partner_id
+                self.message_post(body=body, subtype='mail.mt_note',
+                                  author_id=partner.id)
         except Exception:
             _logger.exception("Gagal mencatat history Master Produk")
 

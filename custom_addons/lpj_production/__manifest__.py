@@ -31,7 +31,7 @@
     'website': "https://sprint.co.id",
 
     'category': 'Manufacturing',
-    'version': '2.19',
+    'version': '2.21.1',
 
     # mrp: reuse mrp.workcenter sebagai Master Mesin (bukan pakai alur MRP/MO,
     # dan bukan pakai mrp.routing -- Master Routing custom, lihat models/routing.py)
@@ -49,6 +49,7 @@
         'views/product_view.xml',
         'views/planning_view.xml',
         'views/ok_shortage_wizard_view.xml',
+        'views/ok_reprint_wizard_view.xml',
         'report/ok_report.xml',
         'views/report_view.xml',
         'views/assets.xml',

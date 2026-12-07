@@ -32,6 +32,8 @@ class ProductionOkShortageWizard(models.TransientModel):
         ok = self.ok_id
         new_ok = self.env['lpj.production.ok'].create({
             'sale_order_line_id': ok.sale_order_line_id.id,
+            'product_id': ok.product_id.id,
+            'manual_reason': ok.manual_reason,
             'parent_ok_id': ok.id,
             'qty_plan': self.qty_shortage,
             'routing_id': ok.routing_id.id,
@@ -49,7 +51,8 @@ class ProductionOkShortageWizard(models.TransientModel):
     @api.multi
     def action_close_so(self):
         self.ensure_one()
-        self.ok_id.sale_order_line_id.production_closed = True
+        if self.ok_id.sale_order_line_id:
+            self.ok_id.sale_order_line_id.production_closed = True
         self.ok_id.message_post(body=_(
             "Qty Production (%s pcs) kurang dari Qty Plan (%s pcs). "
             "Supervisor memutuskan SO Line ini ditutup tanpa OK susulan."

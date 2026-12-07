@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ok_reprint_wizard_form" model="ir.ui.view">
+        <field name="name">lpj.production.ok.reprint.wizard.form</field>
+        <field name="model">lpj.production.ok.reprint.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cetak Ulang (Retur)">
+                <group>
+                    <field name="sale_order_line_id"/>
+                    <field name="product_id"/>
+                    <field name="qty_delivered"/>
+                    <field name="qty_plan"/>
+                    <field name="duedate_kirim"/>
+                    <field name="reason" placeholder="Mis. warna tidak sesuai, retur dari customer"/>
+                    <field name="retur_ref"/>
+                </group>
+                <footer>
+                    <button name="action_create" type="object" string="Buat OK Cetak Ulang" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

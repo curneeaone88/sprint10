@@ -154,7 +154,8 @@ class ProductTemplate(models.Model):
                     "Data produk '%s' belum lengkap: %s. Lengkapi dulu di "
                     "Master Product."
                 ) % (rec.display_name, u', '.join(missing)))
-            rec.sudo().write({'x_can_be_production': True})
+            rec.sudo().with_context(history_uid=self.env.uid).write(
+                {'x_can_be_production': True})
         rec_ids = self.ids
         lines = self.env['sale.order.line'].sudo().search([
             ('product_id.product_tmpl_id', 'in', rec_ids),
@@ -168,7 +169,8 @@ class ProductTemplate(models.Model):
         """Buka kembali data desain (mis. ada revisi BOM/routing). Item SO
         yang berstatus Selesai dan BELUM punya OK kembali ke Sedang
         Dikerjakan, supaya OK tidak bisa dibuat sebelum desain selesai lagi."""
-        self.sudo().write({'x_can_be_production': False})
+        self.sudo().with_context(history_uid=self.env.uid).write(
+            {'x_can_be_production': False})
         lines = self.env['sale.order.line'].sudo().search([
             ('product_id.product_tmpl_id', 'in', self.ids),
             ('x_design_status', '=', 'done')])

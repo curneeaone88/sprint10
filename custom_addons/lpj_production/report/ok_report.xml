@@ -68,6 +68,10 @@
                             <td class="lbl">Source (SQ)</td><td t-esc="d['source']"/>
                             <td class="lbl">Order Type</td><td t-esc="d['order_type']"/>
                         </tr>
+                        <tr t-if="d['reprint_reason'] or d['retur_ref']">
+                            <td class="lbl">Alasan Cetak Ulang</td><td colspan="5" t-esc="d['reprint_reason']"/>
+                            <td class="lbl">Ref. Retur</td><td t-esc="d['retur_ref']"/>
+                        </tr>
                         <tr>
                             <td class="lbl">Plan OK</td><td t-esc="d['plan_ok']"/>
                             <td class="lbl">Duedate Kirim</td><td t-esc="d['duedate']"/>

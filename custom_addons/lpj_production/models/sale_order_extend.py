@@ -91,6 +91,30 @@ class SaleOrderLineExtendProduction(models.Model):
                 rec.x_ok_status = 'need_ok'
 
     @api.multi
+    def action_reprint_ok(self):
+        """Buka popup Cetak Ulang (barang retur) untuk baris SO yang sudah
+        pernah terkirim. Hanya PPIC / Supervisor / Manager Produksi."""
+        self.ensure_one()
+        u = self.env.user
+        if not (self.env.uid == 1 or u.has_group('lpj_production.group_ppic')
+                or u.has_group('lpj_product.group_produksi_supervisor')
+                or u.has_group('lpj_product.group_produksi_manager')):
+            raise UserError(_("Cetak Ulang hanya boleh dibuat oleh PPIC, Supervisor atau Manager."))
+        if not self.x_sq:
+            raise UserError(_("Item ini tidak punya SQ, jadi tidak diproses lewat OK."))
+        if not self.qty_delivered:
+            raise UserError(_(
+                "Cetak Ulang hanya untuk item yang sudah pernah terkirim. "
+                "Item ini belum terkirim -- gunakan Create OK biasa."))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Cetak Ulang (Retur)'),
+            'res_model': 'lpj.production.ok.reprint.wizard',
+            'view_type': 'form', 'view_mode': 'form', 'target': 'new',
+            'context': {'default_sale_order_line_id': self.id},
+        }
+
+    @api.multi
     def action_create_ok(self):
         """Buat OK baru untuk baris SO ini. Routing default diambil dari
         product (fallback ke kategori produk) -- lihat product_extend.py.

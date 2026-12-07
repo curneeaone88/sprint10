@@ -21,12 +21,17 @@
                 <field name="x_duedate_kirim" string="Duedate"/>
                 <field name="ok_count" invisible="1"/>
                 <field name="x_ok_status" invisible="1"/>
+                <field name="qty_delivered" invisible="1"/>
+                <field name="x_sq" invisible="1"/>
                 <field name="x_design_status" string="Status Desain"/>
                 <field name="ok_ids" widget="many2many_tags" string="Order Kerja"
                        attrs="{'invisible': [('ok_count', '=', 0)]}"/>
                 <button name="action_create_ok" type="object" string="Create OK"
                         class="btn-primary"
                         attrs="{'invisible': [('x_ok_status', '!=', 'need_ok')]}"/>
+                <button name="action_reprint_ok" type="object" string="Cetak Ulang"
+                        groups="lpj_production.group_ppic,lpj_product.group_produksi_supervisor,lpj_product.group_produksi_manager"
+                        attrs="{'invisible': ['|', ('qty_delivered', '&lt;=', 0), ('x_sq', '=', False)]}"/>
             </tree>
         </field>
     </record>
