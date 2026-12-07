@@ -103,4 +103,248 @@
         <field name="perm_create" eval="True"/>
         <field name="perm_unlink" eval="False"/>
     </record>
+
+    <!-- ===== Tambahan v1.9: Desain Manager mengelola master manufacturing &
+         produk TANPA perlu hak Manufacturing; Desain User sebagian besar
+         baca/tulis terbatas. Tim Produksi tetap hanya baca. ===== -->
+    <record id="acl2_mrp_workcenter_dm" model="ir.model.access">
+        <field name="name">mrp.workcenter dm</field>
+        <field name="model_id" search="[('model', '=', 'mrp.workcenter')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_resource_resource_du" model="ir.model.access">
+        <field name="name">resource.resource du</field>
+        <field name="model_id" search="[('model', '=', 'resource.resource')]"/>
+        <field name="group_id" ref="group_design_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_resource_resource_dm" model="ir.model.access">
+        <field name="name">resource.resource dm</field>
+        <field name="model_id" search="[('model', '=', 'resource.resource')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_resource_calendar_du" model="ir.model.access">
+        <field name="name">resource.calendar du</field>
+        <field name="model_id" search="[('model', '=', 'resource.calendar')]"/>
+        <field name="group_id" ref="group_design_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_resource_calendar_dm" model="ir.model.access">
+        <field name="name">resource.calendar dm</field>
+        <field name="model_id" search="[('model', '=', 'resource.calendar')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_wc_prod_loss_du" model="ir.model.access">
+        <field name="name">mrp.workcenter.productivity.loss du</field>
+        <field name="model_id" search="[('model', '=', 'mrp.workcenter.productivity.loss')]"/>
+        <field name="group_id" ref="group_design_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_wc_prod_loss_dm" model="ir.model.access">
+        <field name="name">mrp.workcenter.productivity.loss dm</field>
+        <field name="model_id" search="[('model', '=', 'mrp.workcenter.productivity.loss')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_wc_prod_du" model="ir.model.access">
+        <field name="name">mrp.workcenter.productivity du</field>
+        <field name="model_id" search="[('model', '=', 'mrp.workcenter.productivity')]"/>
+        <field name="group_id" ref="group_design_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_wc_prod_dm" model="ir.model.access">
+        <field name="name">mrp.workcenter.productivity dm</field>
+        <field name="model_id" search="[('model', '=', 'mrp.workcenter.productivity')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_routing_wc_du" model="ir.model.access">
+        <field name="name">mrp.routing.workcenter du</field>
+        <field name="model_id" search="[('model', '=', 'mrp.routing.workcenter')]"/>
+        <field name="group_id" ref="group_design_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_routing_wc_dm" model="ir.model.access">
+        <field name="name">mrp.routing.workcenter dm</field>
+        <field name="model_id" search="[('model', '=', 'mrp.routing.workcenter')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_product_template_dm" model="ir.model.access">
+        <field name="name">product.template dm</field>
+        <field name="model_id" search="[('model', '=', 'product.template')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_product_product_dm" model="ir.model.access">
+        <field name="name">product.product dm</field>
+        <field name="model_id" search="[('model', '=', 'product.product')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_product_category_dm" model="ir.model.access">
+        <field name="name">product.category dm</field>
+        <field name="model_id" search="[('model', '=', 'product.category')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_product_uom_dm" model="ir.model.access">
+        <field name="name">product.uom dm</field>
+        <field name="model_id" search="[('model', '=', 'product.uom')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_product_uom_categ_dm" model="ir.model.access">
+        <field name="name">product.uom.categ dm</field>
+        <field name="model_id" search="[('model', '=', 'product.uom.categ')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_x_config_bahan_du" model="ir.model.access">
+        <field name="name">x.config.bahan du</field>
+        <field name="model_id" search="[('model', '=', 'x.config.bahan')]"/>
+        <field name="group_id" ref="group_design_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_x_config_bahan_dm" model="ir.model.access">
+        <field name="name">x.config.bahan dm</field>
+        <field name="model_id" search="[('model', '=', 'x.config.bahan')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_x_config_diecut_du" model="ir.model.access">
+        <field name="name">x.config_diecut du</field>
+        <field name="model_id" search="[('model', '=', 'x.config_diecut')]"/>
+        <field name="group_id" ref="group_design_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_x_config_diecut_dm" model="ir.model.access">
+        <field name="name">x.config_diecut dm</field>
+        <field name="model_id" search="[('model', '=', 'x.config_diecut')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_x_config_typeroll_du" model="ir.model.access">
+        <field name="name">x.config_typeroll_product du</field>
+        <field name="model_id" search="[('model', '=', 'x.config_typeroll_product')]"/>
+        <field name="group_id" ref="group_design_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_x_config_typeroll_dm" model="ir.model.access">
+        <field name="name">x.config_typeroll_product dm</field>
+        <field name="model_id" search="[('model', '=', 'x.config_typeroll_product')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <record id="acl2_x_feature_cost_du" model="ir.model.access">
+        <field name="name">x.feature.cost.precost du</field>
+        <field name="model_id" search="[('model', '=', 'x.feature.cost.precost')]"/>
+        <field name="group_id" ref="group_design_user"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="acl2_x_feature_cost_dm" model="ir.model.access">
+        <field name="name">x.feature.cost.precost dm</field>
+        <field name="model_id" search="[('model', '=', 'x.feature.cost.precost')]"/>
+        <field name="group_id" ref="group_design_manager"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
 </odoo>
