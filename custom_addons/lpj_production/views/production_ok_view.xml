@@ -129,6 +129,7 @@
                                     <field name="workcenter_id"/>
                                     <field name="operator_id"/>
                                     <field name="plan_date"/>
+                                    <field name="qty_target"/>
                                     <field name="x_can_edit_times" invisible="1"/>
                                     <field name="date_start" attrs="{'readonly': ['|', ('state','=','draft'), ('x_can_edit_times','=',False)]}"/>
                                     <field name="date_end" attrs="{'readonly': ['|', ('state','=','draft'), ('x_can_edit_times','=',False)]}"/>
@@ -146,6 +147,7 @@
                                            decoration-muted="qc_status=='none'"/>
                                     <field name="qc_required" invisible="1"/>
                                     <field name="can_start" invisible="1"/>
+                                    <field name="ok_state" invisible="1"/>
                                     <!--
                                         Tombol sengaja dibuat BERGANTIAN muncul (cuma satu
                                         yang kelihatan per saat), bukan tiga-tiganya sekaligus,
@@ -177,6 +179,10 @@
                                     <button name="action_done_line" type="object"
                                             string="Selesai" icon="fa-check"
                                             attrs="{'invisible': ['|', ('state','!=','in_progress'), '&amp;', ('qc_required','=',True), ('qc_status','not in',('ok','not_ok'))]}"/>
+                                    <button name="action_split" type="object"
+                                            string="Pecah Proses" icon="fa-code-fork"
+                                            groups="lpj_production.group_ppic,lpj_product.group_produksi_supervisor,lpj_product.group_produksi_manager"
+                                            attrs="{'invisible': ['|', ('state','=','done'), ('ok_state','not in',('confirmed','in_progress'))]}"/>
                                 </tree>
                                 <kanban>
                                     <field name="sequence"/>
@@ -261,6 +267,12 @@
                                     <field name="x_diecut_id"/>
                                     <field name="x_diecut_code_id" options="{'no_open': True}"/>
                                     <field name="x_hotprint_ids" colspan="2">
+                                        <tree editable="bottom">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="code_id" required="1"/>
+                                        </tree>
+                                    </field>
+                                    <field name="x_plate_ids" colspan="2">
                                         <tree editable="bottom">
                                             <field name="sequence" widget="handle"/>
                                             <field name="code_id" required="1"/>
@@ -358,6 +370,11 @@
                                     <field name="x_diecut_id" readonly="1"/>
                                     <field name="x_diecut_code_id" readonly="1"/>
                                     <field name="x_hotprint_ids" readonly="1" colspan="2">
+                                        <tree>
+                                            <field name="code_id"/>
+                                        </tree>
+                                    </field>
+                                    <field name="x_plate_ids" readonly="1" colspan="2">
                                         <tree>
                                             <field name="code_id"/>
                                         </tree>

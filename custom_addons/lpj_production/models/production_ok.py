@@ -54,11 +54,11 @@ OK_LOG_FIELDS = [
     'qty_production', 'plan_ok', 'duedate_kirim', 'duedate_renego',
     'responsible_id', 'notes', 'x_folder_cetak', 'x_length', 'x_width',
     'x_material_id', 'x_satuan', 'x_type_roll_id', 'x_diecut_id',
-    'x_diecut_code', 'x_hotprint_ids', 'x_feature_ids',
+    'x_diecut_code', 'x_plate_ids', 'x_hotprint_ids', 'x_feature_ids',
 ]
 LINE_LOG_FIELDS = [
     'state', 'operator_id', 'workcenter_id', 'plan_date', 'date_start',
-    'date_end', 'meter_lari', 'qty_pcs', 'notes',
+    'date_end', 'meter_lari', 'qty_pcs', 'qty_target', 'notes',
 ]
 
 
@@ -195,6 +195,9 @@ class ProductionOk(models.Model):
         'lpj.diecut.code', string='Diecut Code',
         help="Diisi dari Master Product, bisa diganti per OK (pilih dari Master Diecut Code).")
     x_diecut_code = fields.Char(string='Diecut Code (teks)', readonly=True)
+    x_plate_ids = fields.One2many(
+        'lpj.production.ok.plate', 'ok_id', string='Hot Print Plate Code',
+        help="Diisi otomatis dari Master Product saat OK dibuat; bisa diubah per OK.")
     x_hotprint_ids = fields.One2many(
         'lpj.production.ok.hotprint', 'ok_id', string='Hotprint Code',
         help="Diisi otomatis dari Master Product saat OK dibuat; bisa diubah "
@@ -507,6 +510,23 @@ class ProductionOk(models.Model):
         for rec in self:
             rec.x_hotprint_code = u', '.join(
                 rec.x_hotprint_ids.sorted(lambda h: (h.sequence, h.id)).mapped('name'))
+
+    @api.multi
+    def _get_stages(self):
+        """Daftar TAHAP OK ini, berurutan. Satu tahap = satu baris Routing beserta
+        semua pecahannya (baris dengan 'Pecahan dari' = baris itu) -- mesin
+        paralel tidak saling menunggu, berapa pun nomor Urutan pecahan (geser /
+        urut ulang di tabel tidak mengubahnya). Urutan antar tahap mengikuti
+        (Urutan, id) baris induknya."""
+        self.ensure_one()
+        groups, roots = {}, {}
+        for l in self.ok_line_ids:
+            root = l.split_root_id if (l.split_root_id and l.split_root_id.ok_id == self) else l
+            roots[root.id] = root
+            groups.setdefault(root.id, []).append(l.id)
+        order = sorted(groups, key=lambda rid: (roots[rid].sequence, rid))
+        Line = self.env['lpj.production.ok.line']
+        return [Line.browse(groups[rid]) for rid in order]
 
     @api.multi
     def _log_changes(self, names, old):
@@ -954,6 +974,7 @@ class ProductionOk(models.Model):
             'customer': self.partner_id.name or '',
             'source': self.source or '',
             'order_type': order_type,
+            'plate_code': u', '.join(self.x_plate_ids.sorted(lambda p: (p.sequence, p.id)).mapped('code_id.name')),
             'reprint_reason': self.reprint_reason or self.manual_reason or '',
             'retur_ref': self.retur_ref or '',
             'plan_ok': self._fmt_date(self.plan_ok),
@@ -1047,6 +1068,11 @@ class ProductionOkLine(models.Model):
     ok_id = fields.Many2one(
         'lpj.production.ok', string='Order Kerja', required=True, ondelete='cascade', index=True)
     sequence = fields.Integer(string='Urutan', default=10)
+    split_root_id = fields.Many2one(
+        'lpj.production.ok.line', string='Pecahan dari', ondelete='set null', index=True,
+        help="Diisi otomatis oleh tombol Pecah Proses: baris ini adalah pecahan "
+             "paralel (mesin lain) dari baris tahap tersebut. Pecahan satu tahap "
+             "tidak saling menunggu, berapa pun nomor Urutan-nya.")
 
     input_mode = fields.Selection(
         related='workcenter_group_id.x_input_mode', string='Mode Input', readonly=True)
@@ -1085,6 +1111,7 @@ class ProductionOkLine(models.Model):
         digits=(16, 1), readonly=True)
     ok_duedate = fields.Datetime(related='ok_id.duedate_kirim', string='Duedate Kirim', readonly=True)
     ok_order_type = fields.Selection(related='ok_id.order_type', string='Order Type', readonly=True)
+    ok_state = fields.Selection(related='ok_id.state', string='Status OK', readonly=True)
     x_can_edit_times = fields.Boolean(
         string='Boleh Edit Start/End', compute='_compute_can_edit_times')
 
@@ -1137,49 +1164,84 @@ class ProductionOkLine(models.Model):
         string='Hasil Tahap Sebelumnya', compute='_compute_prev_result')
 
     @api.multi
-    @api.depends('ok_id.ok_line_ids.sequence', 'ok_id.ok_line_ids.meter_lari',
+    @api.depends('ok_id.ok_line_ids.sequence', 'ok_id.ok_line_ids.workcenter_group_id',
+                 'ok_id.ok_line_ids.meter_lari',
                  'ok_id.ok_line_ids.qty_pcs')
     def _compute_prev_result(self):
         def fmt(v):
             return ('%.2f' % v).rstrip('0').rstrip('.')
         for rec in self:
-            prevs = rec.ok_id.ok_line_ids.filtered(
-                lambda l: l.id != rec.id and (l.sequence, l.id) < (rec.sequence, rec.id)
-            ).sorted(key=lambda l: (l.sequence, l.id), reverse=True)
-            pm = next((l for l in prevs if l.meter_lari), False)
-            pq = next((l for l in prevs if l.qty_pcs), False)
-            rec.prev_meter_lari = pm.meter_lari if pm else 0.0
-            rec.prev_qty_pcs = pq.qty_pcs if pq else 0.0
+            stages = rec.ok_id._get_stages() if rec.ok_id else []
+            prev_stages = []
+            for stage in stages:
+                if rec.id in stage.ids:
+                    break
+                prev_stages.append(stage)
+            pm = pq = None
+            for ls in reversed(prev_stages):
+                name = u' + '.join(sorted(set(l.workcenter_group_id.name or '-' for l in ls)))
+                if pm is None and sum(l.meter_lari for l in ls):
+                    pm = (sum(l.meter_lari for l in ls), name)
+                if pq is None and sum(l.qty_pcs for l in ls):
+                    pq = (sum(l.qty_pcs for l in ls), name)
+            sib = rec.env['lpj.production.ok.line']
+            for stage in stages:
+                if rec.id in stage.ids:
+                    sib = stage - rec
+                    break
+            used_m = sum(sib.mapped('meter_lari'))
+            used_q = sum(sib.mapped('qty_pcs'))
+            rec.prev_meter_lari = pm[0] if pm else 0.0
+            rec.prev_qty_pcs = pq[0] if pq else 0.0
             parts = []
             if pm:
-                parts.append(u"%s m lari (%s)" % (fmt(pm.meter_lari), pm.workcenter_group_id.name or '-'))
+                t = u"%s m lari (%s)" % (fmt(pm[0]), pm[1])
+                if used_m:
+                    t += u", sisa untuk baris ini %s (mesin lain %s)" % (
+                        fmt(max(pm[0] - used_m, 0.0)), fmt(used_m))
+                parts.append(t)
             if pq:
-                parts.append(u"%s pcs (%s)" % (fmt(pq.qty_pcs), pq.workcenter_group_id.name or '-'))
+                t = u"%s pcs (%s)" % (fmt(pq[0]), pq[1])
+                if used_q:
+                    t += u", sisa untuk baris ini %s (mesin lain %s)" % (
+                        fmt(max(pq[0] - used_q, 0.0)), fmt(used_q))
+                parts.append(t)
             rec.prev_result_text = u" | ".join(parts)
 
-    @api.constrains('meter_lari', 'qty_pcs')
+    @api.constrains('meter_lari', 'qty_pcs', 'qty_target')
     def _check_not_exceed_previous(self):
-        """Hasil tahap berjalan tidak boleh melebihi hasil tahap sebelumnya
-        (jumlah tidak mungkin bertambah). Dibandingkan per jenis (meter lari
-        dengan meter lari, pcs dengan pcs) terhadap tahap terdekat sebelumnya
-        yang sudah terisi."""
+        """Per TAHAP (sequence sama = pecahan paralel antar mesin): TOTAL hasil
+        semua baris di tahap itu tidak boleh melebihi total tahap sebelumnya
+        (meter lari dengan meter lari, pcs dengan pcs, terhadap tahap terdekat
+        sebelumnya yang terisi). Total target qty pecahan juga tidak boleh
+        melebihi batas pcs tahap sebelumnya (atau Plan + Toleransi OK)."""
         if self.env.context.get('lpj_import'):
             return
         eps = 0.000001
         for ok in self.mapped('ok_id'):
             last = {}
-            for l in ok.ok_line_ids.sorted(key=lambda x: (x.sequence, x.id)):
+            for ls in ok._get_stages():
+                name = u' + '.join(sorted(set(l.workcenter_group_id.name or '-' for l in ls)))
+                prev_last = dict(last)
                 for fname, label in (('meter_lari', u'Meter Lari'), ('qty_pcs', u'Qty Pcs')):
-                    val = l[fname]
-                    if not val:
+                    tot = sum(l[fname] for l in ls)
+                    if not tot:
                         continue
-                    if fname in last and val > last[fname][0] + eps:
+                    if fname in last and tot > last[fname][0] + eps:
                         raise UserError(_(
-                            u"%s tahap '%s' (%s) tidak boleh melebihi tahap "
+                            u"Total %s tahap '%s' (%s) tidak boleh melebihi tahap "
                             u"sebelumnya '%s' (%s).") % (
-                            label, l.workcenter_group_id.name or '-', val,
-                            last[fname][1], last[fname][0]))
-                    last[fname] = (val, l.workcenter_group_id.name or '-')
+                            label, name, tot, last[fname][1], last[fname][0]))
+                    last[fname] = (tot, name)
+                tgt = sum(l.qty_target for l in ls)
+                if tgt:
+                    limit = prev_last['qty_pcs'][0] if 'qty_pcs' in prev_last \
+                        else (ok.qty_plan_tol or 0.0)
+                    if limit and tgt > limit + eps:
+                        raise UserError(_(
+                            u"Total target qty tahap '%s' (%s) melebihi batas %s pcs "
+                            u"(hasil tahap sebelumnya / Plan + Toleransi).") % (
+                            name, tgt, limit))
 
     @api.constrains('date_start', 'date_end')
     def _check_end_after_start(self):
@@ -1189,6 +1251,12 @@ class ProductionOkLine(models.Model):
                     "Tahap '%s': End harus lebih besar dari Start. "
                     "Periksa kembali tanggal & jam yang diisi.")
                     % (rec.workcenter_group_id.name or '-'))
+
+    qty_target = fields.Float(
+        string='Target Qty (pcs)',
+        help="Opsional -- target pcs untuk mesin ini kalau tahap dipecah ke "
+             "beberapa mesin. Total target semua pecahan tidak boleh melebihi "
+             "hasil tahap sebelumnya.")
 
     meter_lari = fields.Float(
         string='Meter Lari',
@@ -1284,10 +1352,9 @@ class ProductionOkLine(models.Model):
 
             wait = 0.0
             if start:
-                prev = ok.ok_line_ids.filtered(
-                    lambda l: l.id != rec.id and l.date_end and
-                    (l.sequence, l.id) < (rec.sequence, rec.id)).sorted(
-                        key=lambda l: (l.sequence, l.id))
+                prev = rec._previous_stage_lines().filtered(
+                    lambda l: l.date_end).sorted(
+                        key=lambda l: (l.sequence, l.date_end))
                 if prev:
                     prev_end = fields.Datetime.from_string(prev[-1].date_end)
                     if start > prev_end:
@@ -1376,12 +1443,28 @@ class ProductionOkLine(models.Model):
         return bool(self.qc_checklist_ids.filtered(lambda c: c.state == 'done'))
 
     @api.multi
-    @api.depends('state', 'sequence', 'ok_id.ok_line_ids.state', 'ok_id.ok_line_ids.sequence')
+    @api.depends('state', 'sequence', 'workcenter_group_id', 'ok_id.ok_line_ids.state',
+                 'ok_id.ok_line_ids.sequence', 'ok_id.ok_line_ids.workcenter_group_id')
     def _compute_can_start(self):
         for rec in self:
-            prev = rec.ok_id.ok_line_ids.filtered(
-                lambda l: l.id != rec.id and (l.sequence, l.id) < (rec.sequence, rec.id))
+            # Tahap = urutan (sequence). Baris dengan sequence SAMA adalah
+            # pecahan paralel (mesin lain di tahap yang sama), tidak saling menunggu.
+            prev = rec._previous_stage_lines()
             rec.can_start = all(l.state == 'done' for l in prev)
+
+    @api.multi
+    def _previous_stage_lines(self):
+        """Semua baris pada tahap-tahap SEBELUM tahap baris ini (pecahan
+        paralel di tahap yang sama tidak dihitung)."""
+        self.ensure_one()
+        prev = self.env['lpj.production.ok.line']
+        if not self.ok_id:
+            return prev
+        for stage in self.ok_id._get_stages():
+            if self.id in stage.ids:
+                break
+            prev |= stage
+        return prev
 
     @api.multi
     def _check_ready_to_start(self, vals=None):
@@ -1534,6 +1617,54 @@ class ProductionOkLine(models.Model):
         exec_workflow), jadi pakai tombol object biasa: record sudah
         otomatis tersimpan sebelum method ini dipanggil, tinggal tutup popup."""
         return {'type': 'ir.actions.act_window_close'}
+
+    @api.multi
+    def action_split(self):
+        """Pecah Proses: tambah satu baris di tahap (sequence) yang sama untuk
+        mesin lain, yang dikerjakan paralel. Boleh saat OK Confirmed / In
+        Progress, selama baris ini belum Done. Hanya PPIC / Supervisor / Manager."""
+        self.ensure_one()
+        if not self.ok_id._user_can_edit_duedate():
+            raise UserError(_("Pecah Proses hanya boleh oleh PPIC, Supervisor atau Manager."))
+        if self.ok_id.state not in ('confirmed', 'in_progress'):
+            raise UserError(_("Pecah Proses hanya untuk OK berstatus Confirmed atau In Progress."))
+        if self.state == 'done':
+            raise UserError(_("Tahap '%s' sudah Done, tidak bisa dipecah.") %
+                            (self.workcenter_group_id.name or '-'))
+        root = self.split_root_id or self
+        new = self.with_context(line_internal=True).create({
+            'ok_id': self.ok_id.id, 'sequence': self.sequence,
+            'workcenter_group_id': self.workcenter_group_id.id,
+            'plan_date': self.plan_date or False,
+            'split_root_id': root.id,
+        })
+        # Rapikan urutan: baris baru tepat di bawah tahap induknya, dan semua
+        # baris diberi nomor Urutan berurut (10, 20, ...) supaya tampil rapi.
+        ordered = []
+        lines = self.ok_id.ok_line_ids - new
+        for l in lines.sorted(key=lambda x: (x.sequence, x.id)):
+            ordered.append(l)
+        last_idx = max(i for i, l in enumerate(ordered)
+                       if l == root or l.split_root_id == root)
+        ordered.insert(last_idx + 1, new)
+        for i, l in enumerate(ordered):
+            if l.sequence != 10 * (i + 1):
+                l.with_context(line_internal=True, skip_change_log=True).write(
+                    {'sequence': 10 * (i + 1)})
+        try:
+            with self.env.cr.savepoint():
+                self.ok_id.sudo().message_post(
+                    author_id=self.env.user.partner_id.id,
+                    body=u"Tahap '%s' dipecah: ditambah baris untuk mesin lain." %
+                         (self.workcenter_group_id.name or '-'),
+                    subtype='mail.mt_note')
+        except Exception:
+            pass
+        return {
+            'type': 'ir.actions.act_window', 'res_model': 'lpj.production.ok',
+            'view_type': 'form', 'view_mode': 'form',
+            'res_id': self.ok_id.id, 'target': 'current',
+        }
 
     @api.multi
     def action_done_line(self):
@@ -1724,3 +1855,18 @@ class ProductionOkHotprint(models.Model):
         if 'code_id' in vals or 'name' in vals:
             vals = sync_hotprint_vals(self.env, vals)
         return super(ProductionOkHotprint, self).write(vals)
+
+
+class ProductionOkPlate(models.Model):
+    """Hot Print Plate Code milik satu OK (salinan dari Master Product saat OK dibuat)."""
+    _name = 'lpj.production.ok.plate'
+    _description = 'Hot Print Plate Code OK'
+    _order = 'sequence, id'
+
+    ok_id = fields.Many2one(
+        'lpj.production.ok', string='Order Kerja', required=True,
+        ondelete='cascade', index=True)
+    sequence = fields.Integer(default=10)
+    code_id = fields.Many2one(
+        'lpj.hotprint.plate.code', string='Hot Print Plate Code', required=True)
+    name = fields.Char(related='code_id.name', string='Kode', store=True, readonly=True)

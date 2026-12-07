@@ -35,6 +35,10 @@ class ProductTemplate(models.Model):
     x_diecut_code = fields.Char(
         string='Diecut Code (teks)', readonly=True,
         help="Salinan teks dari pilihan Diecut Code, dipakai laporan/OK.")
+    x_plate_ids = fields.One2many(
+        'lpj.product.plate', 'product_tmpl_id', string='Hot Print Plate Code',
+        help="Satu produk bisa punya lebih dari satu Hot Print Plate Code "
+             "(pilih dari Master Hot Print Plate Code).")
     x_hotprint_ids = fields.One2many(
         'lpj.product.hotprint', 'product_tmpl_id', string='Hotprint Code',
         help="Satu produk bisa punya lebih dari satu Hotprint Code.")
@@ -117,6 +121,8 @@ class ProductTemplate(models.Model):
             'x_diecut_id': self.x_diecut.id if self.x_diecut else False,
             'x_diecut_code': self.x_diecut_code,
             'x_diecut_code_id': self.x_diecut_code_id.id,
+            'x_plate_ids': [(0, 0, {'sequence': p.sequence, 'code_id': p.code_id.id})
+                            for p in self.x_plate_ids.sorted(lambda p: (p.sequence, p.id))],
             'x_hotprint_ids': [(0, 0, {'sequence': h.sequence, 'code_id': h.code_id.id,
                                        'name': h.name})
                                for h in self.x_hotprint_ids.sorted(lambda h: (h.sequence, h.id))],
@@ -206,3 +212,18 @@ class ProductHotprint(models.Model):
         if 'code_id' in vals or 'name' in vals:
             vals = sync_hotprint_vals(self.env, vals)
         return super(ProductHotprint, self).write(vals)
+
+
+class ProductPlate(models.Model):
+    """Daftar Hot Print Plate Code per produk (one2many dari Master Product)."""
+    _name = 'lpj.product.plate'
+    _description = 'Hot Print Plate Code Produk'
+    _order = 'sequence, id'
+
+    product_tmpl_id = fields.Many2one(
+        'product.template', string='Produk', required=True,
+        ondelete='cascade', index=True)
+    sequence = fields.Integer(default=10)
+    code_id = fields.Many2one(
+        'lpj.hotprint.plate.code', string='Hot Print Plate Code', required=True)
+    name = fields.Char(related='code_id.name', string='Kode', store=True, readonly=True)

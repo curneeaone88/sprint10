@@ -95,6 +95,9 @@
                             <td class="lbl">Diecut Code</td><td t-esc="d['diecut_code']"/>
                             <td class="lbl">Hotprint Code</td><td t-esc="d['hotprint_code']"/>
                         </tr>
+                        <tr t-if="d['plate_code']">
+                            <td class="lbl">Hot Print Plate Code</td><td colspan="7" t-esc="d['plate_code']"/>
+                        </tr>
                         <tr>
                             <td class="lbl">Features</td><td colspan="3" t-esc="d['features']"/>
                             <td class="lbl">Layout</td><td colspan="3"><b t-esc="d['layout']"/></td>

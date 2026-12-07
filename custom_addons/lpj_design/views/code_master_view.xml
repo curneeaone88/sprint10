@@ -42,4 +42,26 @@
               parent="menu_design_config" action="action_diecut_code" sequence="32"/>
     <menuitem id="menu_design_hotprint_code" name="Master Hotprint Code"
               parent="menu_design_config" action="action_hotprint_code" sequence="34"/>
+
+    <record id="view_hotprint_plate_code_tree" model="ir.ui.view">
+        <field name="name">lpj.hotprint.plate.code.tree</field>
+        <field name="model">lpj.hotprint.plate.code</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="note"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_hotprint_plate_code" model="ir.actions.act_window">
+        <field name="name">Master Hot Print Plate Code</field>
+        <field name="res_model">lpj.hotprint.plate.code</field>
+        <field name="view_mode">tree</field>
+        <field name="help">Daftar kode plate hot print. Dipilih di Master Product dan ikut ke OK.</field>
+    </record>
+
+    <menuitem id="menu_design_plate_code" name="Master Hot Print Plate Code"
+              parent="menu_design_config" action="action_hotprint_plate_code" sequence="36"/>
 </odoo>

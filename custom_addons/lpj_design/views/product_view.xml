@@ -25,6 +25,12 @@
         <field name="arch" type="xml">
             <field name="x_diecut" position="after">
                 <field name="x_diecut_code_id" options="{'no_open': True}"/>
+                <field name="x_plate_ids" colspan="2">
+                    <tree editable="bottom">
+                        <field name="sequence" widget="handle"/>
+                        <field name="code_id" required="1"/>
+                    </tree>
+                </field>
                 <field name="x_default_routing_id"/>
                 <field name="x_hotprint_ids" colspan="2">
                     <tree editable="bottom">

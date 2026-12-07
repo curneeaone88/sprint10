@@ -60,6 +60,32 @@ class HotprintCode(models.Model):
         return super(HotprintCode, self).write(vals)
 
 
+class HotprintPlateCode(models.Model):
+    _name = 'lpj.hotprint.plate.code'
+    _description = 'Master Hot Print Plate Code'
+    _order = 'name'
+
+    name = fields.Char(string='Hot Print Plate Code', required=True, index=True)
+    active = fields.Boolean(default=True)
+    note = fields.Char(string='Catatan')
+
+    _sql_constraints = [
+        ('name_unique', 'unique(name)', 'Hot Print Plate Code ini sudah ada di master.'),
+    ]
+
+    @api.model
+    def create(self, vals):
+        if vals.get('name'):
+            vals['name'] = vals['name'].strip()
+        return super(HotprintPlateCode, self).create(vals)
+
+    @api.multi
+    def write(self, vals):
+        if vals.get('name'):
+            vals['name'] = vals['name'].strip()
+        return super(HotprintPlateCode, self).write(vals)
+
+
 def _master_id(env, model, name):
     """Id master dengan nama ini; dibuat kalau belum ada (juga yang nonaktif)."""
     name = (name or '').strip()

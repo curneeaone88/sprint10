@@ -41,3 +41,7 @@ access_lpj_production_ok_hotprint_design,lpj.production.ok.hotprint design read,
 access_lpj_ok_reprint_wizard_ppic,lpj.production.ok.reprint.wizard ppic,model_lpj_production_ok_reprint_wizard,lpj_production.group_ppic,1,1,1,1
 access_lpj_ok_reprint_wizard_supervisor,lpj.production.ok.reprint.wizard supervisor,model_lpj_production_ok_reprint_wizard,lpj_product.group_produksi_supervisor,1,1,1,1
 access_lpj_ok_reprint_wizard_manager,lpj.production.ok.reprint.wizard manager,model_lpj_production_ok_reprint_wizard,lpj_product.group_produksi_manager,1,1,1,1
+access_lpj_production_ok_plate_readonly,lpj.production.ok.plate readonly,model_lpj_production_ok_plate,lpj_product.group_produksi_user_readonly,1,0,0,0
+access_lpj_production_ok_plate_user,lpj.production.ok.plate user,model_lpj_production_ok_plate,lpj_product.group_produksi_user,1,1,1,1
+access_lpj_production_ok_plate_design,lpj.production.ok.plate design read,model_lpj_production_ok_plate,lpj_design.group_design_user,1,0,0,0
+access_lpj_production_ok_plate_internal,lpj.production.ok.plate internal read,model_lpj_production_ok_plate,base.group_user,1,0,0,0
