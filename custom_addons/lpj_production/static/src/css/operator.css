@@ -1,0 +1,8 @@
+
+/* Scroll / geser dengan sentuhan (tablet): kartu tidak menahan gestur swipe */
+.o_operator_board.o_kanban_view,
+.o_operator_board .o_kanban_view { overflow: auto; -webkit-overflow-scrolling: touch; }
+.o_operator_board .o_kanban_group { flex: 0 0 auto; touch-action: pan-x pan-y; }
+.o_operator_board .o_kanban_record,
+.o_operator_board .op_card { touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; }
+.o_operator_board .op_card .btn { touch-action: manipulation; }
