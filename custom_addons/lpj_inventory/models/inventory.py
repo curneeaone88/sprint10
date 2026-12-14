@@ -38,7 +38,7 @@ class lot_barang(models.Model):
             " rp.name customer, rp.x_name_jurnal cus_jurnal, rp.street alamat, rp.email, \n"
             " rp.phone, rp.mobile, rp.x_npwp npwp, \n"
             " sol.product_id,pt.name product, \n"
-            " sol.price_unit,act.id idtax,act.name tax,rps.name sales \n"
+            " sol.price_unit,act.id idtax,act.name tax,rps.name sales, so.x_po_cust \n"
             " from sale_order so  \n"
             " left join res_partner rp on so.partner_id = rp.id \n"
             " left join sale_order_line sol on so.id = sol.order_id \n"
@@ -71,7 +71,7 @@ class lot_barang(models.Model):
                 x_address = sjk[4]
                 x_email = sjk[5]
                 x_no_so = sjk[2]
-                x_memo = sjk[2] + " , " + sjk[0]
+                x_memo = sjk[2] + " , " + sjk[0] + " , " + sjk[17] 
                 x_sales = sjk[16]
 
 
