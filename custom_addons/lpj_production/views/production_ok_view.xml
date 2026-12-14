@@ -130,6 +130,8 @@
                                     <field name="operator_id"/>
                                     <field name="plan_date"/>
                                     <field name="qty_target"/>
+                                    <field name="is_continuation" readonly="1"/>
+                                    <field name="shift_id" readonly="1"/>
                                     <field name="x_can_edit_times" invisible="1"/>
                                     <field name="date_start" attrs="{'readonly': ['|', ('state','=','draft'), ('x_can_edit_times','=',False)]}"/>
                                     <field name="date_end" attrs="{'readonly': ['|', ('state','=','draft'), ('x_can_edit_times','=',False)]}"/>

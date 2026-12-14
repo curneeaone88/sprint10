@@ -30,6 +30,9 @@
                 <field name="qc_status"/>
                 <field name="qc_required"/>
                 <field name="can_start"/>
+                <field name="is_continuation"/>
+                <field name="qty_target"/>
+                <field name="meter_target"/>
                 <templates>
                     <t t-name="kanban-box">
                         <div class="oe_kanban_card op_card"
@@ -45,6 +48,12 @@
                             </div>
                             <div t-if="record.ok_meter_estimasi.raw_value" class="op_info">
                                 Est.: <strong><field name="ok_meter_estimasi"/> m lari</strong>
+                            </div>
+                            <div t-if="record.is_continuation.raw_value" class="op_info">
+                                <span class="label label-info">Lanjutan</span>
+                                Sisa target:
+                                <span t-if="record.qty_target.raw_value"><strong><field name="qty_target"/> pcs</strong></span>
+                                <span t-if="record.meter_target.raw_value"><strong><field name="meter_target"/> m lari</strong></span>
                             </div>
                             <div t-if="record.operator_id.raw_value" class="op_info">
                                 <i class="fa fa-user"/> <field name="operator_id"/>

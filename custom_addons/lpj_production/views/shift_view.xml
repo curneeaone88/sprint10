@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_lpj_shift_tree" model="ir.ui.view">
+        <field name="name">lpj.shift.tree</field>
+        <field name="model">lpj.shift</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="time_from" widget="float_time"/>
+                <field name="time_to" widget="float_time"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_lpj_shift" model="ir.actions.act_window">
+        <field name="name">Shift Produksi</field>
+        <field name="res_model">lpj.shift</field>
+        <field name="view_mode">tree</field>
+        <field name="help">Rentang jam tiap shift. Tahap produksi dilabeli shift berdasarkan jam selesai (atau jam mulai kalau belum selesai).</field>
+    </record>
+
+    <menuitem id="menu_production_config" name="Konfigurasi" parent="menu_production_root" sequence="90"
+              groups="lpj_product.group_produksi_supervisor,lpj_product.group_produksi_manager,lpj_design.group_design_manager"/>
+    <menuitem id="menu_lpj_shift" name="Shift" parent="menu_production_config"
+              action="action_lpj_shift" sequence="10"/>
+</odoo>

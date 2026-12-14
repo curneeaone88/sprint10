@@ -126,7 +126,7 @@
                         <t t-foreach="d['routing_rows']" t-as="r">
                             <tr class="rowh">
                                 <td class="c" t-esc="r['no']"/>
-                                <td><b t-esc="r['name']" style="font-size: 9pt;"/><br/><span class="hint" t-esc="r['hint']"/></td>
+                                <td><b t-esc="r['name']" style="font-size: 9pt;"/><i t-if="r.get('cont')"> (lanjutan)</i><br/><span class="hint" t-esc="r['hint']"/></td>
                                 <td t-esc="r['machine']"/>
                                 <td t-esc="r['operator']"/>
                                 <td class="c" t-esc="r['plan_date']"/>

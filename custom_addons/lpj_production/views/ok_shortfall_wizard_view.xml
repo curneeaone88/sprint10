@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ok_line_shortfall_form" model="ir.ui.view">
+        <field name="name">lpj.production.ok.line.shortfall.form</field>
+        <field name="model">lpj.production.ok.line.shortfall</field>
+        <field name="arch" type="xml">
+            <form string="Hasil Tahap Kurang dari Target">
+                <field name="line_id" invisible="1"/>
+                <field name="stage_name" invisible="1"/>
+                <field name="metric" invisible="1"/>
+                <h3><field name="info"/></h3>
+                <p class="text-muted">
+                    Total hasil tahap ini (semua mesin dan operator) masih kurang dari target.
+                    Pilih: <b>Tutup Proses</b> (sisa tidak dikerjakan, alasan wajib) atau
+                    <b>Lanjutkan Orang/Mesin Lain</b> (dibuat baris lanjutan tanpa mesin
+                    yang bisa diambil operator shift berikutnya).
+                </p>
+                <group>
+                    <field name="total"/>
+                    <field name="target"/>
+                    <field name="shortfall"/>
+                    <field name="reason"/>
+                    <field name="note" placeholder="Catatan (opsional untuk Lanjutkan)"/>
+                </group>
+                <footer>
+                    <button name="action_continue" type="object" class="btn-primary"
+                            string="Lanjutkan Orang/Mesin Lain"/>
+                    <button name="action_close" type="object" class="btn-warning"
+                            string="Tutup Proses"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

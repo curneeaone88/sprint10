@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Contoh awal Master Shift (bisa diubah di Produksi > Konfigurasi > Shift). -->
+    <data noupdate="1">
+        <record id="shift_1" model="lpj.shift">
+            <field name="name">Shift 1</field><field name="sequence">10</field>
+            <field name="time_from">7.0</field><field name="time_to">15.0</field>
+        </record>
+        <record id="shift_2" model="lpj.shift">
+            <field name="name">Shift 2</field><field name="sequence">20</field>
+            <field name="time_from">15.0</field><field name="time_to">23.0</field>
+        </record>
+        <record id="shift_3" model="lpj.shift">
+            <field name="name">Shift 3</field><field name="sequence">30</field>
+            <field name="time_from">23.0</field><field name="time_to">7.0</field>
+        </record>
+    </data>
+</odoo>

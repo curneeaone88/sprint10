@@ -22,6 +22,15 @@
                     <field name="x_ok_ref_days_new"/>
                     <field name="x_ok_ref_days_repeat"/>
                 </group>
+                <group string="Selisih Hasil Antar Tahap">
+                    <div class="text-muted" colspan="2">
+                        Saat tahap terakhir sebuah proses ditutup (Selesai) dan total hasil
+                        tahap itu kurang dari target (Qty Plan OK untuk tahap pertama, atau
+                        total hasil tahap sebelumnya) lebih dari persentase ini, muncul
+                        pertanyaan: tutup proses atau lanjutkan oleh orang / mesin lain.
+                    </div>
+                    <field name="x_ok_shortfall_pct"/>
+                </group>
             </xpath>
         </field>
     </record>

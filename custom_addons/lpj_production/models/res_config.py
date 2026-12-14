@@ -3,7 +3,7 @@ from odoo import models, fields, api
 
 REF_FIELDS = ('x_ok_ref_days_new', 'x_ok_ref_days_repeat',
               'x_ok_ref_nominal_limit', 'x_ok_ref_days_lower',
-              'x_ok_ref_days_greater')
+              'x_ok_ref_days_greater', 'x_ok_shortfall_pct')
 
 
 class ResCompany(models.Model):
@@ -19,6 +19,8 @@ class ResCompany(models.Model):
         string='Hari Referensi - SO di Bawah Batas', default=0)
     x_ok_ref_days_greater = fields.Integer(
         string='Hari Referensi - SO di Atas Batas', default=0)
+    x_ok_shortfall_pct = fields.Float(
+        string='Selisih Wajar Antar Tahap (%)', default=2.0)
 
 
 class ResConfigSettings(models.TransientModel):
@@ -30,6 +32,7 @@ class ResConfigSettings(models.TransientModel):
     x_ok_ref_nominal_limit = fields.Float(string='Batas nominal SO (juta Rp)')
     x_ok_ref_days_lower = fields.Integer(string='SO di bawah batas (hari)')
     x_ok_ref_days_greater = fields.Integer(string='SO di atas batas (hari)')
+    x_ok_shortfall_pct = fields.Float(string='Selisih wajar antar tahap (%)')
 
     @api.model
     def get_default_x_ok_ref_days_new(self, fields_list):

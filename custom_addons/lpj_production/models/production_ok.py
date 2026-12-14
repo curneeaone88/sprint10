@@ -56,6 +56,14 @@ OK_LOG_FIELDS = [
     'x_material_id', 'x_satuan', 'x_type_roll_id', 'x_diecut_id',
     'x_diecut_code', 'x_plate_ids', 'x_hotprint_ids', 'x_feature_ids',
 ]
+SHORT_REASONS = [
+    ('rusak', 'Rusak / waste lebih besar dari perkiraan'),
+    ('bahan', 'Bahan habis / kurang'),
+    ('mesin', 'Mesin bermasalah'),
+    ('perintah', 'Perintah supervisor / PPIC'),
+    ('lainnya', 'Lainnya'),
+]
+
 LINE_LOG_FIELDS = [
     'state', 'operator_id', 'workcenter_id', 'plan_date', 'date_start',
     'date_end', 'meter_lari', 'qty_pcs', 'qty_target', 'notes',
@@ -1015,6 +1023,7 @@ class ProductionOk(models.Model):
                     'operator': l.operator_id.name or '',
                     'plan_date': self._fmt_date(l.plan_date),
                     'meter_mode': meter_mode,
+                    'cont': l.is_continuation,
                     'qc': bool(group.qc_item_template_ids),
                 })
                 if group.id not in seen_groups:
@@ -1141,6 +1150,13 @@ class ProductionOkLine(models.Model):
         return res
 
     @api.multi
+    @api.depends('date_start', 'date_end')
+    def _compute_shift_id(self):
+        Shift = self.env['lpj.shift'].sudo()
+        for rec in self:
+            rec.shift_id = Shift.shift_for_datetime(rec.date_end or rec.date_start).id or False
+
+    @api.multi
     def _compute_can_edit_times(self):
         ok = self._user_can_edit_times()
         for rec in self:
@@ -1258,6 +1274,20 @@ class ProductionOkLine(models.Model):
              "beberapa mesin. Total target semua pecahan tidak boleh melebihi "
              "hasil tahap sebelumnya.")
 
+    meter_target = fields.Float(
+        string='Target Meter Lari',
+        help="Sisa target (meter lari) untuk baris lanjutan.")
+    is_continuation = fields.Boolean(
+        string='Lanjutan', default=False, copy=False,
+        help="Baris lanjutan dari tahap yang kurang hasilnya (dikerjakan orang / mesin lain).")
+    continued_from_id = fields.Many2one(
+        'lpj.production.ok.line', string='Lanjutan dari', ondelete='set null', copy=False)
+    short_reason = fields.Selection(
+        SHORT_REASONS, string='Alasan Tutup Kurang', copy=False)
+    short_note = fields.Text(string='Catatan Tutup Kurang', copy=False)
+    shift_id = fields.Many2one(
+        'lpj.shift', string='Shift', compute='_compute_shift_id', store=True,
+        help="Berdasarkan jam selesai (atau jam mulai kalau belum selesai) dan Master Shift.")
     meter_lari = fields.Float(
         string='Meter Lari',
         help="Diisi kalau tahap ini bermode input 'Meter Lari' (lihat Master "
@@ -1619,6 +1649,33 @@ class ProductionOkLine(models.Model):
         return {'type': 'ir.actions.act_window_close'}
 
     @api.multi
+    def _new_split_line(self, extra=None):
+        """Buat baris pecahan (tahap yang sama) tepat di bawah tahap induknya,
+        lalu rapikan nomor Urutan semua baris (10, 20, ...)."""
+        self.ensure_one()
+        root = self.split_root_id or self
+        vals = {
+            'ok_id': self.ok_id.id, 'sequence': self.sequence,
+            'workcenter_group_id': self.workcenter_group_id.id,
+            'plan_date': self.plan_date or False,
+            'split_root_id': root.id,
+        }
+        vals.update(extra or {})
+        new = self.with_context(line_internal=True).create(vals)
+        ordered = []
+        lines = self.ok_id.ok_line_ids - new
+        for l in lines.sorted(key=lambda x: (x.sequence, x.id)):
+            ordered.append(l)
+        last_idx = max(i for i, l in enumerate(ordered)
+                       if l == root or l.split_root_id == root)
+        ordered.insert(last_idx + 1, new)
+        for i, l in enumerate(ordered):
+            if l.sequence != 10 * (i + 1):
+                l.with_context(line_internal=True, skip_change_log=True).write(
+                    {'sequence': 10 * (i + 1)})
+        return new
+
+    @api.multi
     def action_split(self):
         """Pecah Proses: tambah satu baris di tahap (sequence) yang sama untuk
         mesin lain, yang dikerjakan paralel. Boleh saat OK Confirmed / In
@@ -1631,26 +1688,7 @@ class ProductionOkLine(models.Model):
         if self.state == 'done':
             raise UserError(_("Tahap '%s' sudah Done, tidak bisa dipecah.") %
                             (self.workcenter_group_id.name or '-'))
-        root = self.split_root_id or self
-        new = self.with_context(line_internal=True).create({
-            'ok_id': self.ok_id.id, 'sequence': self.sequence,
-            'workcenter_group_id': self.workcenter_group_id.id,
-            'plan_date': self.plan_date or False,
-            'split_root_id': root.id,
-        })
-        # Rapikan urutan: baris baru tepat di bawah tahap induknya, dan semua
-        # baris diberi nomor Urutan berurut (10, 20, ...) supaya tampil rapi.
-        ordered = []
-        lines = self.ok_id.ok_line_ids - new
-        for l in lines.sorted(key=lambda x: (x.sequence, x.id)):
-            ordered.append(l)
-        last_idx = max(i for i, l in enumerate(ordered)
-                       if l == root or l.split_root_id == root)
-        ordered.insert(last_idx + 1, new)
-        for i, l in enumerate(ordered):
-            if l.sequence != 10 * (i + 1):
-                l.with_context(line_internal=True, skip_change_log=True).write(
-                    {'sequence': 10 * (i + 1)})
+        self._new_split_line()
         try:
             with self.env.cr.savepoint():
                 self.ok_id.sudo().message_post(
@@ -1667,6 +1705,66 @@ class ProductionOkLine(models.Model):
         }
 
     @api.multi
+    def _stage_shortfall(self):
+        """Kalau baris ini adalah baris TERAKHIR yang belum Done di tahapnya dan
+        TOTAL hasil tahap (semua mesin / operator / pecahan) kurang dari target
+        melebihi selisih wajar, kembalikan dict info; kalau tidak, False.
+        Target: tahap pertama = Qty Plan OK (pcs); tahap berikutnya = total
+        hasil tahap sebelumnya (meter lari untuk tahap bermode meter, kalau ada;
+        selain itu pcs)."""
+        self.ensure_one()
+        ok = self.ok_id
+        stages = ok._get_stages()
+        stage = None
+        idx = 0
+        for i, st in enumerate(stages):
+            if self.id in st.ids:
+                stage, idx = st, i
+                break
+        if not stage:
+            return False
+        if any(l.state != 'done' for l in stage if l.id != self.id):
+            return False
+        pct = ok.env.user.company_id.x_ok_shortfall_pct
+        pct = 2.0 if pct is False or pct is None else pct
+        metric = target = None
+        if idx == 0:
+            if ok.qty_plan:
+                metric, target = 'pcs', ok.qty_plan
+        else:
+            if self.input_mode == 'meter_lari' and self.prev_meter_lari:
+                metric, target = 'meter', self.prev_meter_lari
+            elif self.prev_qty_pcs:
+                metric, target = 'pcs', self.prev_qty_pcs
+        if not metric or not target:
+            return False
+        total = sum(stage.mapped('meter_lari' if metric == 'meter' else 'qty_pcs'))
+        if total >= target * (1.0 - pct / 100.0) - 0.000001:
+            return False
+        return {
+            'metric': metric, 'total': total, 'target': target,
+            'shortfall': target - total,
+            'stage_name': u' + '.join(sorted(set(stage.mapped('workcenter_group_id.name')))),
+        }
+
+    @api.multi
+    def _shortfall_prompt(self, info):
+        view = self.env.ref('lpj_production.view_ok_line_shortfall_form')
+        ctx = dict((k, v) for k, v in self.env.context.items() if not k.startswith('default_'))
+        ctx.update({
+            'default_line_id': self.id, 'default_metric': info['metric'],
+            'default_total': info['total'], 'default_target': info['target'],
+            'default_shortfall': info['shortfall'], 'default_stage_name': info['stage_name'],
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Hasil Tahap Kurang dari Target'),
+            'res_model': 'lpj.production.ok.line.shortfall',
+            'view_type': 'form', 'view_mode': 'form',
+            'views': [(view.id, 'form')], 'target': 'new', 'context': ctx,
+        }
+
+    @api.multi
     def action_done_line(self):
         """Operator tandai tahap ini selesai -- lewat write() supaya gating
         QC (lihat write() override di bawah) dan permintaan validasi SPV
@@ -1675,6 +1773,11 @@ class ProductionOkLine(models.Model):
             prompt = self._takeover_prompt('done')
             if prompt:
                 return prompt
+        if len(self) == 1 and self.state == 'in_progress' and \
+                not self.env.context.get('skip_shortfall_check'):
+            info = self._stage_shortfall()
+            if info:
+                return self._shortfall_prompt(info)
         for rec in self:
             rec.with_context(line_internal=True).write({'state': 'done'})
             if not rec.date_end:
