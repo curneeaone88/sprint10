@@ -105,7 +105,7 @@
                             <field name="duedate_renego"
                                    attrs="{'readonly': [('x_can_edit_duedate','=',False)]}"/>
                             <field name="source" readonly="1"/>
-                            <field name="x_folder_cetak" placeholder="Contoh: \\SERVER-CETAK\Produksi\2026\10\Customer\Job"/>
+                            <field name="x_folder_cetak"/>
                             <field name="picking_id" readonly="1" attrs="{'invisible': [('picking_id','=',False)]}"/>
                             <field name="material_picking_id" readonly="1" attrs="{'invisible': [('material_picking_id','=',False)]}"/>
                         </group>

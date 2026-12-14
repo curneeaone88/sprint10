@@ -255,11 +255,10 @@ class ProductionOk(models.Model):
     responsible_id = fields.Many2one(
         'res.users', string='Responsible', default=lambda self: self.env.user)
     notes = fields.Text(string='Notes')
-    x_folder_cetak = fields.Char(
+    x_folder_cetak = fields.Date(
         string='Path File Cetak',
-        help="Lokasi folder file cetak/artwork untuk job ini, diisi tim "
-             "Desain atau PPIC. Ikut tercetak di lembar Perintah Kerja. "
-             "Contoh: \\\\SERVER-CETAK\\Produksi\\2026\\10\\NAMA CUSTOMER\\nama job")
+        help="Tanggal folder path file cetak/artwork untuk job ini, diisi tim "
+             "Desain atau PPIC. Ikut tercetak di lembar Perintah Kerja.")
 
     # ==== Status ====
     # to_validate: semua baris Routing sudah Done, TAPI belum otomatis jadi
@@ -1069,7 +1068,7 @@ class ProductionOk(models.Model):
             'notes': self.notes or '',
             'features': features,
             'layout': layout,
-            'folder': self.x_folder_cetak or self.product_id.product_tmpl_id.x_folder_cetak or '',
+            'folder': self._fmt_date(self.x_folder_cetak or self.product_id.product_tmpl_id.x_folder_cetak),
             'routing_rows': [],
             'qc_rows': [],
         }

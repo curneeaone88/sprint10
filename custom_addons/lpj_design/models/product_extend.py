@@ -47,11 +47,10 @@ class ProductTemplate(models.Model):
     x_hotprint_code = fields.Char(
         string='Hotprint Code (gabungan)', compute='_compute_x_hotprint_code')
 
-    x_folder_cetak = fields.Char(
+    x_folder_cetak = fields.Date(
         string='Path File Cetak',
-        help="Lokasi folder / path file cetak (artwork) produk ini, diisi tim Desain. "
-             "Otomatis terisi ke OK baru dan tercetak di Perintah Kerja. "
-             "Contoh: \\\\SERVER-CETAK\\Produksi\\2026\\NAMA CUSTOMER\\nama job")
+        help="Tanggal folder path file cetak (artwork) produk ini, diisi tim Desain. "
+             "Otomatis terisi ke OK baru dan tercetak di Perintah Kerja.")
     x_can_be_production = fields.Boolean(
         string='Unlock OK', default=False, copy=False,
         help="Status Unlock OK: data desain produk sudah lengkap (Routing dan Layout) "

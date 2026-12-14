@@ -161,7 +161,7 @@ class LpjTransactionLoader(models.AbstractModel):
                         'x_type_roll_id': by_name('x.config_typeroll_product', d['x_type_roll']),
                         'x_diecut_id': by_name('x.config_diecut', d['x_diecut']),
                         'x_diecut_code': d['x_diecut_code'] or False,
-                        'x_folder_cetak': d['x_folder_cetak'] or False,
+                        'x_folder_cetak': (d['x_folder_cetak'] or '')[:10] if len((d['x_folder_cetak'] or '')) >= 10 and (d['x_folder_cetak'] or '')[4:5] == '-' else False,
                         'notes': d['notes'] or False, 'date_done': d['date_done'] or False,
                         'x_feature_ids': [(6, 0, feats.ids)],
                         'x_hotprint_ids': [(0, 0, {'sequence': 10 * (i + 1), 'name': n})

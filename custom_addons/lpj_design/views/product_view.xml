@@ -25,7 +25,7 @@
         <field name="arch" type="xml">
             <field name="x_diecut" position="after">
                 <field name="x_diecut_code_id" options="{'no_open': True}"/>
-                <field name="x_folder_cetak" placeholder="\\SERVER-CETAK\Produksi\Customer\Job"/>
+                <field name="x_folder_cetak"/>
                 <field name="x_plate_ids" colspan="2">
                     <tree editable="bottom">
                         <field name="sequence" widget="handle"/>
