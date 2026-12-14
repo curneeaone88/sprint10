@@ -23,8 +23,14 @@
                     <button name="action_validate_done" type="object" string="Validasi &amp; Selesaikan"
                             states="to_validate" class="oe_highlight"
                             groups="lpj_product.group_produksi_supervisor"/>
+                    <button name="action_pending" type="object" string="Pending OK"
+                            states="confirmed,in_progress" class="btn-warning"
+                            groups="lpj_product.group_produksi_supervisor,lpj_product.group_produksi_manager"/>
+                    <button name="action_resume_pending" type="object" string="Lanjutkan OK"
+                            states="pending" class="oe_highlight"
+                            groups="lpj_product.group_produksi_supervisor,lpj_product.group_produksi_manager"/>
                     <button name="action_cancel" type="object" string="Cancel"
-                            states="draft,confirmed,in_progress"/>
+                            states="draft,confirmed,in_progress,pending"/>
                     <button name="action_set_to_draft" type="object" string="Set to Draft"
                             states="cancel"/>
                     <button name="action_print_perintah_kerja" type="object"
@@ -34,6 +40,12 @@
                            statusbar_visible="draft,confirmed,in_progress,to_validate,done"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" attrs="{'invisible': [('state','!=','pending')]}">
+                        <strong>OK PENDING</strong>
+                        (<field name="pending_by" readonly="1" class="oe_inline"/>,
+                        <field name="pending_date" readonly="1" class="oe_inline"/>):
+                        <field name="pending_note" readonly="1" class="oe_inline"/>
+                    </div>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_qc_checklists" type="object"
                                 class="oe_stat_button" icon="fa-check-square-o">
@@ -513,6 +525,7 @@
                 <field name="sale_order_id"/>
                 <filter string="Aktif" name="active_ok"
                         domain="[('state','not in',('done','cancel'))]"/>
+                <filter string="Pending" name="pending_ok" domain="[('state','=','pending')]"/>
                 <filter string="Menunggu Validasi SPV" name="to_validate_ok" domain="[('state','=','to_validate')]"/>
                 <filter string="Selesai" name="done_ok" domain="[('state','=','done')]"/>
                 <group expand="0" string="Group By">

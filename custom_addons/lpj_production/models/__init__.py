@@ -13,3 +13,4 @@ from . import takeover_wizard
 from . import operator_login
 from . import res_users
 from . import transaction_loader
+from . import ok_pending_wizard

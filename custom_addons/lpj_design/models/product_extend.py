@@ -47,6 +47,11 @@ class ProductTemplate(models.Model):
     x_hotprint_code = fields.Char(
         string='Hotprint Code (gabungan)', compute='_compute_x_hotprint_code')
 
+    x_folder_cetak = fields.Char(
+        string='Path File Cetak',
+        help="Lokasi folder / path file cetak (artwork) produk ini, diisi tim Desain. "
+             "Otomatis terisi ke OK baru dan tercetak di Perintah Kerja. "
+             "Contoh: \\\\SERVER-CETAK\\Produksi\\2026\\NAMA CUSTOMER\\nama job")
     x_can_be_production = fields.Boolean(
         string='Unlock OK', default=False, copy=False,
         help="Status Unlock OK: data desain produk sudah lengkap (Routing dan Layout) "
@@ -120,6 +125,7 @@ class ProductTemplate(models.Model):
             'x_type_roll_id': self.x_type_roll.id if self.x_type_roll else False,
             'x_diecut_id': self.x_diecut.id if self.x_diecut else False,
             'x_diecut_code': self.x_diecut_code,
+            'x_folder_cetak': self.x_folder_cetak,
             'x_diecut_code_id': self.x_diecut_code_id.id,
             'x_plate_ids': [(0, 0, {'sequence': p.sequence, 'code_id': p.code_id.id})
                             for p in self.x_plate_ids.sorted(lambda p: (p.sequence, p.id))],

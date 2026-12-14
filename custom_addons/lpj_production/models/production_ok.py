@@ -256,7 +256,7 @@ class ProductionOk(models.Model):
         'res.users', string='Responsible', default=lambda self: self.env.user)
     notes = fields.Text(string='Notes')
     x_folder_cetak = fields.Char(
-        string='Folder File Cetak',
+        string='Path File Cetak',
         help="Lokasi folder file cetak/artwork untuk job ini, diisi tim "
              "Desain atau PPIC. Ikut tercetak di lembar Perintah Kerja. "
              "Contoh: \\\\SERVER-CETAK\\Produksi\\2026\\10\\NAMA CUSTOMER\\nama job")
@@ -269,10 +269,16 @@ class ProductionOk(models.Model):
         ('draft', 'Draft'),
         ('confirmed', 'Confirmed'),
         ('in_progress', 'In Progress'),
+        ('pending', 'Pending'),
         ('to_validate', 'Menunggu Validasi SPV'),
         ('done', 'Done'),
         ('cancel', 'Cancelled'),
     ], string='Status', default='draft', tracking=True, copy=False, index=True)
+
+    pending_note = fields.Text(string='Catatan Pending', readonly=True, copy=False)
+    pending_prev_state = fields.Char(string='Status Sebelum Pending', readonly=True, copy=False)
+    pending_by = fields.Many2one('res.users', string='Di-pending oleh', readonly=True, copy=False)
+    pending_date = fields.Datetime(string='Tanggal Pending', readonly=True, copy=False)
 
     date_done = fields.Datetime(
         string='Tanggal Selesai (Done)', readonly=True, copy=False,
@@ -911,6 +917,63 @@ class ProductionOk(models.Model):
             }
         return True
 
+    @api.model
+    def _user_is_spv(self):
+        u = self.env.user
+        return bool(u.has_group('lpj_product.group_produksi_supervisor')
+                    or u.has_group('lpj_product.group_produksi_manager')
+                    or u.id == 1)
+
+    @api.multi
+    def action_pending(self):
+        """Buka popup alasan Pending (hanya Supervisor)."""
+        self.ensure_one()
+        if not self._user_is_spv():
+            raise UserError(_("Hanya Supervisor Produksi yang boleh mem-Pending OK."))
+        if self.state not in ('confirmed', 'in_progress'):
+            raise UserError(_("Pending hanya untuk OK berstatus Confirmed atau In Progress."))
+        view = self.env.ref('lpj_production.view_ok_pending_wizard_form')
+        return {
+            'type': 'ir.actions.act_window', 'name': _('Pending OK'),
+            'res_model': 'lpj.production.ok.pending', 'view_type': 'form',
+            'view_mode': 'form', 'views': [(view.id, 'form')], 'target': 'new',
+            'context': {'default_ok_id': self.id},
+        }
+
+    @api.multi
+    def _do_pending(self, note):
+        for rec in self:
+            if not self._user_is_spv():
+                raise UserError(_("Hanya Supervisor Produksi yang boleh mem-Pending OK."))
+            if rec.state not in ('confirmed', 'in_progress'):
+                raise UserError(_("Pending hanya untuk OK berstatus Confirmed atau In Progress."))
+            if not (note or '').strip():
+                raise UserError(_("Catatan Pending wajib diisi."))
+            rec.with_context(ok_internal=True).write({
+                'pending_prev_state': rec.state, 'state': 'pending',
+                'pending_note': note.strip(), 'pending_by': self.env.uid,
+                'pending_date': fields.Datetime.now()})
+            rec.message_post(
+                body=_(u"OK di-PENDING oleh %s. Catatan: %s") % (self.env.user.name, note.strip()),
+                subtype='mail.mt_note', author_id=self.env.user.partner_id.id)
+        return True
+
+    @api.multi
+    def action_resume_pending(self):
+        """Lanjutkan OK yang Pending (hanya Supervisor): kembali ke status sebelumnya."""
+        for rec in self:
+            if not self._user_is_spv():
+                raise UserError(_("Hanya Supervisor Produksi yang boleh melanjutkan OK Pending."))
+            if rec.state != 'pending':
+                continue
+            back = rec.pending_prev_state if rec.pending_prev_state in ('confirmed', 'in_progress') else 'confirmed'
+            rec.with_context(ok_internal=True).write({'state': back})
+            rec.message_post(
+                body=_(u"OK dilanjutkan dari Pending oleh %s (kembali ke %s).") % (
+                    self.env.user.name, back),
+                subtype='mail.mt_note', author_id=self.env.user.partner_id.id)
+        return True
+
     @api.multi
     def action_cancel(self):
         self.with_context(ok_internal=True).write({'state': 'cancel'})
@@ -1006,7 +1069,7 @@ class ProductionOk(models.Model):
             'notes': self.notes or '',
             'features': features,
             'layout': layout,
-            'folder': self.x_folder_cetak or '',
+            'folder': self.x_folder_cetak or self.product_id.product_tmpl_id.x_folder_cetak or '',
             'routing_rows': [],
             'qc_rows': [],
         }
@@ -1045,6 +1108,13 @@ class ProductionOk(models.Model):
                     seen_groups.add(group.id)
                     for t in group.qc_item_template_ids.sorted(key=lambda t: (t.sequence, t.id)):
                         info['qc_rows'].append({'group': group.name or '', 'name': t.name})
+        # Checklist QC dipadatkan: 3 kolom supaya muat 1 halaman
+        qc = info['qc_rows']
+        # urut ke bawah per kolom (proses yang sama berkelompok), bukan menyamping
+        nrows = (len(qc) + 2) // 3
+        info['qc_pairs'] = [tuple((qc[r + k * nrows] if r + k * nrows < len(qc) else None)
+                                  for k in range(3))
+                            for r in range(nrows)]
         return info
 
     @api.multi
@@ -1852,6 +1922,12 @@ class ProductionOkLine(models.Model):
                     r.workcenter_group_id.x_input_mode == 'qty_pcs' for r in self):
                 raise UserError(_(
                     "Tahap ini bermode Qty Pcs -- Meter Lari tidak diisi."))
+        if (vals.get('state') in ('in_progress', 'done') or any(
+                f in vals for f in ('meter_lari', 'qty_pcs'))) and \
+                any(r.ok_id.state == 'pending' for r in self):
+            raise UserError(_(
+                "OK ini sedang PENDING -- tahap tidak bisa dimulai / diisi / diselesaikan. "
+                "Minta Supervisor melanjutkan OK dulu."))
         if vals.get('state') not in ('in_progress', 'done') and any(
                 f in vals for f in ('date_start', 'date_end', 'meter_lari', 'qty_pcs')):
             for rec in self:

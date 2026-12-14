@@ -97,6 +97,7 @@
                 <field name="workcenter_group_id"/>
                 <filter string="OK Confirmed" name="f_ok_confirmed" domain="[('ok_id.state','=','confirmed')]"/>
                 <filter string="OK In Progress" name="f_ok_progress" domain="[('ok_id.state','=','in_progress')]"/>
+                <filter string="OK Pending" name="f_ok_pending" domain="[('ok_id.state','=','pending')]"/>
                 <filter string="OK Menunggu Validasi" name="f_ok_validate" domain="[('ok_id.state','=','to_validate')]"/>
                 <filter string="OK Done" name="f_ok_done" domain="[('ok_id.state','=','done')]"/>
                 <separator/>
@@ -115,7 +116,7 @@
         <field name="search_view_id" ref="view_ok_line_machine_search"/>
         <field name="domain">['|', ('state', 'in', ['draft', 'in_progress']),
                               ('date_end', '&gt;=', (context_today() - datetime.timedelta(days=2)).strftime('%Y-%m-%d')),
-                              ('ok_id.state', 'in', ['confirmed', 'in_progress', 'to_validate', 'done'])]</field>
+                              ('ok_id.state', 'in', ['confirmed', 'in_progress', 'pending', 'to_validate', 'done'])]</field>
         <field name="context">{'operator_board': 1, 'machine_board': 1, 'search_default_f_ok_confirmed': 1, 'search_default_f_ok_progress': 1}</field>
         <field name="help">Semua tahap OK di semua mesin. Filter status di kolom pencarian; bawaan menampilkan OK berstatus Confirmed dan In Progress.</field>
     </record>

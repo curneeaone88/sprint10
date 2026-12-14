@@ -40,9 +40,10 @@
                         .okp .hint { font-size: 6pt; color: #666; font-style: italic; }
                         .okp .big { font-size: 15pt; font-weight: bold; }
                         .okp .title { font-size: 14pt; font-weight: bold; text-align: center; }
-                        .okp .sig { height: 46px; vertical-align: bottom; color: #888; font-size: 7pt; }
-                        .okp .rowh { height: 32px; }
-                        .okp .qrow { height: 19px; }
+                        .okp .sig { height: 34px; vertical-align: bottom; color: #888; font-size: 7pt; }
+                        .okp .rowh { height: 26px; }
+                        .okp .qrow { height: 14px; }
+                        .okp .qrow td { padding: 0 3px; line-height: 1.1; }
                         .okp .foot { text-align: center; font-size: 7pt; color: #777; margin-top: 3px; }
                     </style>
 
@@ -103,7 +104,7 @@
                             <td class="lbl">Layout</td><td colspan="3"><b t-esc="d['layout']"/></td>
                         </tr>
                         <tr>
-                            <td class="lbl">Folder File Cetak</td><td colspan="7"><b t-esc="d['folder']"/></td>
+                            <td class="lbl">Path File Cetak</td><td colspan="7"><b t-esc="d['folder']"/></td>
                         </tr>
                         <tr>
                             <td class="lbl">Notes</td><td colspan="7" style="height: 30px;"><span t-esc="d['notes']"/></td>
@@ -142,51 +143,39 @@
                     </table>
                     <div class="hint">Proses wajib berurutan sesuai Master Routing. Meter Lari abu-abu = proses hanya input Qty Pcs. Qty Pcs proses bermode Meter Lari = (Meter Lari / Panjang layout) x Qty per layout.</div>
 
-                    <!-- C. QC -->
-                    <t t-if="d['qc_rows']">
-                        <div class="bar">C. CHECKLIST QC</div>
+                    <!-- C. QC (dipadatkan: 3 aktivitas per baris, hasil diisi tangan) -->
+                    <t t-if="d['qc_pairs']">
+                        <div class="bar">C. CHECKLIST QC <span style="font-weight: normal; font-size: 7pt;">(isi tangan di kolom Hasil: centang = OK, silang = Not OK, strip (-) = tidak ada / N/A)</span></div>
                         <table>
                             <colgroup>
-                                <col style="width: 9%;"/><col style="width: 31%;"/><col style="width: 4%;"/><col style="width: 5%;"/>
-                                <col style="width: 4%;"/><col style="width: 33%;"/><col style="width: 14%;"/>
+                                <col style="width: 7%;"/><col style="width: 21%;"/><col style="width: 5%;"/>
+                                <col style="width: 7%;"/><col style="width: 21%;"/><col style="width: 5%;"/>
+                                <col style="width: 7%;"/><col style="width: 21%;"/><col style="width: 5%;"/>
                             </colgroup>
                             <tr>
-                                <td class="hd">Kategori Proses</td><td class="hd">Aktivitas QC</td><td class="hd">OK</td>
-                                <td class="hd">Not OK</td><td class="hd">N/A</td><td class="hd">Catatan</td><td class="hd">Paraf QC</td>
+                                <td class="hd">Proses</td><td class="hd">Aktivitas QC</td><td class="hd">Hasil</td>
+                                <td class="hd">Proses</td><td class="hd">Aktivitas QC</td><td class="hd">Hasil</td>
+                                <td class="hd">Proses</td><td class="hd">Aktivitas QC</td><td class="hd">Hasil</td>
                             </tr>
-                            <t t-foreach="d['qc_rows']" t-as="q">
+                            <t t-foreach="d['qc_pairs']" t-as="tr3">
                                 <tr class="qrow">
-                                    <td><b t-esc="q['group']"/></td>
-                                    <td t-esc="q['name']"/>
-                                    <td class="c">[ ]</td><td class="c">[ ]</td><td class="c">[ ]</td>
-                                    <td></td><td></td>
+                                    <t t-foreach="tr3" t-as="it">
+                                        <t t-if="it">
+                                            <td style="font-size: 7pt;"><b t-esc="it['group']"/></td>
+                                            <td style="font-size: 7pt;" t-esc="it['name']"/>
+                                            <td></td>
+                                        </t>
+                                        <t t-if="not it"><td colspan="3"></td></t>
+                                    </t>
                                 </tr>
                             </t>
+                            <tr style="height: 22px;">
+                                <td class="lbl" colspan="2">Catatan QC</td><td colspan="4"></td>
+                                <td class="lbl">Paraf QC</td><td colspan="2"></td>
+                            </tr>
                         </table>
                     </t>
 
-                    <!-- D. Hasil akhir -->
-                    <div class="bar">D. HASIL AKHIR OK</div>
-                    <table>
-                        <tr>
-                            <td class="hd">Total Meter Lari</td><td class="hd">M2 Production</td><td class="hd">Qty Production (pcs)</td>
-                            <td class="hd">Waste Bahan (m2)</td><td class="hd">Waste (%)</td>
-                        </tr>
-                        <tr style="height: 24px;"><td></td><td></td><td></td><td></td><td></td></tr>
-                    </table>
-
-                    <!-- E. Pengesahan -->
-                    <div class="bar">E. PENGESAHAN DAN CATATAN</div>
-                    <table>
-                        <tr>
-                            <td class="hd">Dibuat (PPIC)</td><td class="hd">Operator Produksi</td>
-                            <td class="hd">QC Inspector</td><td class="hd">Validasi SPV Produksi</td>
-                        </tr>
-                        <tr>
-                            <td class="sig">Nama / tanggal:</td><td class="sig">Nama / tanggal:</td>
-                            <td class="sig">Nama / tanggal:</td><td class="sig">Nama / tanggal:</td>
-                        </tr>
-                    </table>
                     <div class="foot">Perintah Kerja <span t-esc="o.name"/> | Dicetak dari ERP | <span t-esc="d['printed_at']"/></div>
                 </div>
             </t>
