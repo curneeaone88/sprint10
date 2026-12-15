@@ -71,7 +71,7 @@ class lot_barang(models.Model):
                 x_address = sjk[4]
                 x_email = sjk[5]
                 x_no_so = sjk[2]
-                x_memo = sjk[2] + " , " + sjk[0] + " , " + sjk[17] 
+                x_memo = sjk[2] + " , " + sjk[0] # + " , " + sjk[17] 
                 x_sales = sjk[16]
 
 
