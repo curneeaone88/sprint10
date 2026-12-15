@@ -4,10 +4,11 @@ import hashlib
 import hmac
 import json
 import logging
+import os
+import subprocess
+import tempfile
 from datetime import datetime
 from email.utils import formatdate
-
-import requests
 
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
@@ -25,6 +26,18 @@ MEKARI_BASE_URL = "https://api.mekari.com"            # production
 # MEKARI_BASE_URL = "https://sandbox-api.mekari.com"  # sandbox / testing
 JURNAL_PATH_PREFIX = "/public/jurnal/api/v1"
 JURNAL_TIMEOUT = 60  # detik
+
+
+class _CurlResponse(object):
+    """Pengganti sederhana objek response requests."""
+
+    def __init__(self, status_code, headers, text):
+        self.status_code = status_code
+        self.headers = headers  # key huruf kecil
+        self.text = text
+
+    def json(self):
+        return json.loads(self.text)
 
 
 class lot_barang(models.Model):
@@ -70,7 +83,6 @@ class lot_barang(models.Model):
             'Date': date,
             'Content-Type': 'application/json',
             'Accept': 'application/json',
-            'User-Agent': 'Odoo10-Jurnal-Integration/1.0',
         }
         if body is not None:
             body_bytes = body if isinstance(body, bytes) else body.encode('utf-8')
@@ -101,6 +113,66 @@ class lot_barang(models.Model):
                 msgs.append(ustr(val))
         return u"\n".join(u"- %s" % m for m in msgs)
 
+    def _curl_post(self, url, body, headers, label):
+        """POST memakai binary curl. Return _CurlResponse(status_code, headers, text)."""
+        fd_h, hdr_file = tempfile.mkstemp(prefix='jurnal_h_')
+        fd_b, body_file = tempfile.mkstemp(prefix='jurnal_b_')
+        os.close(fd_h)
+        os.close(fd_b)
+        cmd = ['curl', '-sS', '-X', 'POST', url,
+               '--max-time', str(JURNAL_TIMEOUT),
+               '-D', hdr_file, '-o', body_file,
+               '-w', '%{http_code}',
+               '-H', 'Expect:',
+               '--data-binary', '@-']
+        for k, v in headers.items():
+            cmd += ['-H', '%s: %s' % (k, v)]
+
+        data = body if isinstance(body, bytes) else body.encode('utf-8')
+        try:
+            try:
+                proc = subprocess.Popen(cmd, stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            except OSError as e:
+                raise UserError(_(u"Jurnal.ID (%s): program curl tidak ditemukan di server Odoo."
+                                  u"\nInstall dulu: apt-get install curl\n\n%s") % (label, ustr(e)))
+            out, err = proc.communicate(data)
+
+            if proc.returncode == 28:
+                raise UserError(_(u"Jurnal.ID (%s): tidak ada respon setelah %s detik (timeout).")
+                                % (label, JURNAL_TIMEOUT))
+            if proc.returncode != 0:
+                raise UserError(_(u"Jurnal.ID (%s): gagal terhubung ke server (curl exit %s).\n\n%s")
+                                % (label, proc.returncode, ustr(err)))
+
+            with open(hdr_file, 'rb') as f:
+                raw_headers = f.read().decode('iso-8859-1')
+            with open(body_file, 'rb') as f:
+                text = f.read().decode('utf-8', 'replace')
+        finally:
+            for p in (hdr_file, body_file):
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+
+        # ambil blok header terakhir (lewati "100 Continue" / redirect)
+        blocks = [b for b in raw_headers.replace('\r\n', '\n').split('\n\n') if b.strip()]
+        resp_headers = {}
+        if blocks:
+            for line in blocks[-1].split('\n')[1:]:
+                if ':' in line:
+                    k, v = line.split(':', 1)
+                    k = k.strip().lower()
+                    v = v.strip()
+                    resp_headers[k] = (resp_headers[k] + ', ' + v) if k in resp_headers else v
+
+        try:
+            status = int(ustr(out).strip()[-3:])
+        except ValueError:
+            status = 0
+        return _CurlResponse(status, resp_headers, text)
+
     def _jurnal_post(self, endpoint, payload, label):
         """POST ke Jurnal.ID. Return dict respon jika sukses, raise UserError jika gagal."""
         client_id, client_secret, base_url = self._mekari_config()
@@ -110,15 +182,8 @@ class lot_barang(models.Model):
         headers = self._mekari_headers('POST', path, body, client_id, client_secret)
         _logger.info("Jurnal.ID [%s] %s -> REQUEST: %s", label, url, body)
 
-        try:
-            response = requests.post(url, data=body, headers=headers,
-                                     timeout=JURNAL_TIMEOUT)
-        except requests.exceptions.Timeout:
-            raise UserError(_(u"Jurnal.ID (%s): tidak ada respon setelah %s detik (timeout).")
-                            % (label, JURNAL_TIMEOUT))
-        except requests.exceptions.RequestException as e:
-            raise UserError(_(u"Jurnal.ID (%s): gagal terhubung ke server.\n\n%s")
-                            % (label, ustr(e)))
+        # Dikirim lewat curl, karena WAF Mekari (ESA http_bot_simple) memblokir python-requests
+        response = self._curl_post(url, body, headers, label)
 
         _logger.info("Jurnal.ID [%s] RESPONSE %s: %s", label, response.status_code, response.text)
 
@@ -127,7 +192,7 @@ class lot_barang(models.Model):
         except ValueError:
             result = {}
 
-        content_type = response.headers.get('Content-Type', '') or ''
+        content_type = response.headers.get('content-type', '') or ''
         if 'text/html' in content_type.lower():
             # Server tidak membalas JSON: halaman maintenance / blokir / URL salah
             import re
