@@ -22,7 +22,7 @@ class lot_barang(models.Model):
     def push_invoice_jurnal(self):
 
         # jurnal_api_key = "609a299b93e63dadacd05ca5b8b69532"
-        jurnal_api_key = "UhC8WdiQ5PsyB8t1NUJaR9OV4jMdee3L"
+        jurnal_api_key = "Jtt91IYTyXsOCNw2OPdZDRtDDRNKSK3C"
         headers = {
             'apikey': jurnal_api_key,
             'Content-Type': "application/json"
