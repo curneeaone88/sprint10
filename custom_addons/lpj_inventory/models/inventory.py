@@ -70,6 +70,7 @@ class lot_barang(models.Model):
             'Date': date,
             'Content-Type': 'application/json',
             'Accept': 'application/json',
+            'User-Agent': 'Odoo10-Jurnal-Integration/1.0',
         }
         if body is not None:
             body_bytes = body if isinstance(body, bytes) else body.encode('utf-8')
@@ -130,17 +131,29 @@ class lot_barang(models.Model):
         if 'text/html' in content_type.lower():
             # Server tidak membalas JSON: halaman maintenance / blokir / URL salah
             import re
-            m = re.search(r'<h1[^>]*>(.*?)</h1>', response.text or '', re.S | re.I)
+            html = response.text or u''
+            m = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S | re.I) \
+                or re.search(r'<title[^>]*>(.*?)</title>', html, re.S | re.I)
             title = m.group(1).strip() if m else u'(tanpa judul)'
+            # teks halaman tanpa tag, untuk melihat pesan blokir (mis. Incapsula incident ID)
+            text = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', html, flags=re.S | re.I)
+            text = re.sub(r'<[^>]+>', ' ', text)
+            text = re.sub(r'\s+', ' ', text).strip()
+            interesting = ('server', 'x-cdn', 'x-iinfo', 'via', 'cf-ray',
+                           'x-kong-response-latency', 'x-request-id', 'set-cookie')
+            hdr = u"\n".join(u"%s: %s" % (k, ustr(v)[:200])
+                             for k, v in response.headers.items() if k.lower() in interesting)
             raise UserError(
                 _(u"Jurnal.ID (%s) membalas halaman HTML, bukan JSON.\n"
+                  u"URL: %s\n"
                   u"Status HTTP: %s\n"
                   u"Judul halaman: %s\n\n"
-                  u"Artinya request belum sampai ke API Jurnal (server maintenance, "
-                  u"diblokir, atau endpoint sudah tidak dilayani). Data belum diproses.\n"
-                  u"Coba lagi nanti. Jika terus terjadi, cek MEKARI_BASE_URL di "
-                  u"kode atau hubungi halojurnal@mekari.com.")
-                % (label, response.status_code, ustr(title)))
+                  u"Isi halaman:\n%s\n\n"
+                  u"Header respon:\n%s\n\n"
+                  u"Artinya request ditolak sebelum sampai ke API Jurnal "
+                  u"(firewall/WAF, IP diblokir, maintenance, atau URL salah). Data belum diproses.")
+                % (label, url, response.status_code, ustr(title),
+                   self._jurnal_cut(text, 800) or u'-', hdr or u'-'))
 
         if response.status_code not in (200, 201):
             hint = u''
