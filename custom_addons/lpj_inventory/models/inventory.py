@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
+import base64
+import hashlib
+import hmac
 import json
 import logging
 from datetime import datetime
+from email.utils import formatdate
 
 import requests
 
@@ -11,11 +15,16 @@ from odoo.tools import ustr
 
 _logger = logging.getLogger(__name__)
 
-JURNAL_BASE_URL = "https://api.jurnal.id/core/api/v1"
+# ----------------------------------------------------------------------
+# Mekari API (HMAC) - ISI DI SINI
+# Client ID & Secret dibuat di https://developers.mekari.com (akses Jurnal API)
+# ----------------------------------------------------------------------
+MEKARI_CLIENT_ID = "iYC9r1fOupp2Nluh"
+MEKARI_CLIENT_SECRET = "Jtt91IYTyXsOCNw2OPdZDRtDDRNKSK3C"
+MEKARI_BASE_URL = "https://api.mekari.com"            # production
+# MEKARI_BASE_URL = "https://sandbox-api.mekari.com"  # sandbox / testing
+JURNAL_PATH_PREFIX = "/public/jurnal/api/v1"
 JURNAL_TIMEOUT = 60  # detik
-# Sebaiknya API key disimpan di Settings > Technical > System Parameters
-# dengan key: jurnal.api_key  (nilai di bawah hanya cadangan)
-JURNAL_API_KEY_FALLBACK = "Jtt91IYTyXsOCNw2OPdZDRtDDRNKSK3C"
 
 
 class lot_barang(models.Model):
@@ -30,13 +39,43 @@ class lot_barang(models.Model):
     # ------------------------------------------------------------------
     # Helper Jurnal.ID
     # ------------------------------------------------------------------
-    def _jurnal_headers(self):
-        api_key = self.env['ir.config_parameter'].sudo().get_param('jurnal.api_key') \
-            or JURNAL_API_KEY_FALLBACK
-        return {
-            'apikey': api_key,
-            'Content-Type': "application/json",
+    def _mekari_config(self):
+        client_id = MEKARI_CLIENT_ID.strip()
+        client_secret = MEKARI_CLIENT_SECRET.strip()
+        base_url = MEKARI_BASE_URL.strip().rstrip('/')
+        if not client_id or not client_secret or client_id.startswith('ISI_'):
+            raise UserError(_(u"Credential Mekari belum diisi.\n\n"
+                              u"Isi MEKARI_CLIENT_ID dan MEKARI_CLIENT_SECRET di bagian atas "
+                              u"file push_invoice_jurnal.py, lalu restart Odoo."))
+        return client_id, client_secret, base_url
+
+    def _mekari_headers(self, method, path, body, client_id, client_secret):
+        """Header HMAC sesuai https://developers.mekari.com/docs/kb/hmac-authentication
+
+        signing string = "date: <Date>\\n<METHOD> <path+query> HTTP/1.1"
+        signature      = base64( HMAC-SHA256(client_secret, signing string) )
+        """
+        date = formatdate(usegmt=True)  # contoh: Tue, 15 Dec 2026 05:10:00 GMT
+        request_line = "%s %s HTTP/1.1" % (method.upper(), path)
+        signing_string = "date: %s\n%s" % (date, request_line)
+        signature = base64.b64encode(
+            hmac.new(client_secret.encode('utf-8'),
+                     signing_string.encode('utf-8'),
+                     hashlib.sha256).digest()
+        ).decode('ascii')
+
+        headers = {
+            'Authorization': 'hmac username="%s", algorithm="hmac-sha256", '
+                             'headers="date request-line", signature="%s"' % (client_id, signature),
+            'Date': date,
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
         }
+        if body is not None:
+            body_bytes = body if isinstance(body, bytes) else body.encode('utf-8')
+            headers['Digest'] = 'SHA-256=' + base64.b64encode(
+                hashlib.sha256(body_bytes).digest()).decode('ascii')
+        return headers
 
     @staticmethod
     def _jurnal_cut(text, limit=1500):
@@ -63,12 +102,15 @@ class lot_barang(models.Model):
 
     def _jurnal_post(self, endpoint, payload, label):
         """POST ke Jurnal.ID. Return dict respon jika sukses, raise UserError jika gagal."""
-        url = "%s/%s" % (JURNAL_BASE_URL, endpoint)
+        client_id, client_secret, base_url = self._mekari_config()
+        path = "%s/%s" % (JURNAL_PATH_PREFIX, endpoint)
+        url = base_url + path
         body = json.dumps(payload)
+        headers = self._mekari_headers('POST', path, body, client_id, client_secret)
         _logger.info("Jurnal.ID [%s] %s -> REQUEST: %s", label, url, body)
 
         try:
-            response = requests.post(url, data=body, headers=self._jurnal_headers(),
+            response = requests.post(url, data=body, headers=headers,
                                      timeout=JURNAL_TIMEOUT)
         except requests.exceptions.Timeout:
             raise UserError(_(u"Jurnal.ID (%s): tidak ada respon setelah %s detik (timeout).")
@@ -84,10 +126,28 @@ class lot_barang(models.Model):
         except ValueError:
             result = {}
 
+        content_type = response.headers.get('Content-Type', '') or ''
+        if 'text/html' in content_type.lower():
+            # Server tidak membalas JSON: halaman maintenance / blokir / URL salah
+            import re
+            m = re.search(r'<h1[^>]*>(.*?)</h1>', response.text or '', re.S | re.I)
+            title = m.group(1).strip() if m else u'(tanpa judul)'
+            raise UserError(
+                _(u"Jurnal.ID (%s) membalas halaman HTML, bukan JSON.\n"
+                  u"Status HTTP: %s\n"
+                  u"Judul halaman: %s\n\n"
+                  u"Artinya request belum sampai ke API Jurnal (server maintenance, "
+                  u"diblokir, atau endpoint sudah tidak dilayani). Data belum diproses.\n"
+                  u"Coba lagi nanti. Jika terus terjadi, cek MEKARI_BASE_URL di "
+                  u"kode atau hubungi halojurnal@mekari.com.")
+                % (label, response.status_code, ustr(title)))
+
         if response.status_code not in (200, 201):
             hint = u''
             if response.status_code in (401, 403):
-                hint = _(u"\n\nKemungkinan API key salah / kadaluarsa / tidak punya akses.")
+                hint = _(u"\n\nCek: Client ID/Secret benar, credential sudah diberi akses ke "
+                         u"Jurnal API di developers.mekari.com, base_url sesuai (production vs "
+                         u"sandbox), dan jam server Odoo akurat (selisih maks 5 menit / pakai NTP).")
             elif response.status_code == 404:
                 hint = _(u"\n\nEndpoint tidak ditemukan. Cek URL API.")
             elif response.status_code == 422:
@@ -176,7 +236,10 @@ class lot_barang(models.Model):
         x_no_SJK = first[0]
         x_no_so = first[2]
         x_address = first[4] or ''
+        x_po_cust = ustr(first[17] or '').strip()
         x_memo = u"%s , %s" % (ustr(first[2]), ustr(first[0]))
+        if x_po_cust:
+            x_memo += u" , %s" % x_po_cust
         x_sales = first[16]
         x_cusjurnalid = first[11]
 
