@@ -173,8 +173,12 @@ class lot_barang(models.Model):
             status = 0
         return _CurlResponse(status, resp_headers, text)
 
-    def _jurnal_post(self, endpoint, payload, label):
-        """POST ke Jurnal.ID. Return dict respon jika sukses, raise UserError jika gagal."""
+    def _jurnal_post(self, endpoint, payload, label, accept_status=()):
+        """POST ke Jurnal.ID. Return dict respon jika sukses, raise UserError jika gagal.
+
+        accept_status: status HTTP tambahan yang tidak dianggap error (mis. 409).
+        Hasilnya diberi key '_http_status' agar pemanggil bisa membedakan.
+        """
         client_id, client_secret, base_url = self._mekari_config()
         path = "%s/%s" % (JURNAL_PATH_PREFIX, endpoint)
         url = base_url + path
@@ -219,6 +223,12 @@ class lot_barang(models.Model):
                   u"(firewall/WAF, IP diblokir, maintenance, atau URL salah). Data belum diproses.")
                 % (label, url, response.status_code, ustr(title),
                    self._jurnal_cut(text, 800) or u'-', hdr or u'-'))
+
+        if response.status_code in accept_status:
+            if not isinstance(result, dict):
+                result = {}
+            result['_http_status'] = response.status_code
+            return result
 
         if response.status_code not in (200, 201):
             hint = u''
@@ -343,14 +353,21 @@ class lot_barang(models.Model):
                     }
                 }
             }
-            self._jurnal_post('customers', customer_payload, 'Buat Customer')
+            res = self._jurnal_post('customers', customer_payload, 'Buat Customer',
+                                    accept_status=(409,))
 
             x_cusjurnalid = first[3]
             self.env['res.partner'].browse(first[15]).write({'x_name_jurnal': x_cusjurnalid})
             # commit agar customer tidak dibuat dobel di Jurnal jika invoice di bawah gagal
             self.env.cr.commit()
-            self.message_post(body=_(u"Customer <b>%s</b> berhasil dibuat di Jurnal.ID.")
-                              % x_cusjurnalid)
+            if res.get('_http_status') == 409:
+                # Nama kontak sudah ada di Jurnal -> pakai kontak yang sudah ada
+                self.message_post(body=_(u"Customer <b>%s</b> sudah ada di Jurnal.ID "
+                                         u"(ID Jurnal: %s), memakai kontak yang ada.")
+                                  % (x_cusjurnalid, res.get('id', '-')))
+            else:
+                self.message_post(body=_(u"Customer <b>%s</b> berhasil dibuat di Jurnal.ID.")
+                                  % x_cusjurnalid)
 
         # ---------- Baris invoice ----------
         dt_product = []
