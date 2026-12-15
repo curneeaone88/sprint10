@@ -31,7 +31,7 @@ class lot_barang(models.Model):
         self.env.cr.execute(
             " select sp.name sjk,sp.min_date tgl_kirim, sls.so,sls.customer,sls.alamat,sls.email, \n"
             " sls.product, sm.product_uom_qty, sls.price_unit, sls.tax,sp.state ,sls.cus_jurnal, \n"
-            " sls.phone, sls.mobile,sls.npwp, sls.cus_id,sls.sales,sls.po_cust \n "
+            " sls.phone, sls.mobile,sls.npwp, sls.cus_id,sls.sales, COALESCE(sls.po_cust ,'') po_cust \n "
             " from stock_picking sp  \n"
             " left join stock_move sm on sp.id = sm.picking_id \n"
             " left join ( select so.id soid,so.name so, so.procurement_group_id group_id, rp.id cus_id, \n"
