@@ -52,8 +52,8 @@ class LpjLiveDeltaLoader(models.AbstractModel):
 
     # ---------------------------------------------------------------- util
     @api.model
-    def _data(self):
-        path = get_module_resource('lpj_design', 'data', 'live_delta.json')
+    def _data(self, fname='live_delta.json'):
+        path = get_module_resource('lpj_design', 'data', fname)
         with io.open(path, encoding='utf-8') as f:
             return json.load(f)
 
@@ -302,8 +302,8 @@ class LpjLiveDeltaLoader(models.AbstractModel):
 
     # --------------------------------------------------------------- main
     @api.model
-    def load_all(self):
-        data = self._data()
+    def load_all(self, fname='live_delta.json'):
+        data = self._data(fname)
         self = self.sudo()
         self._setup(data)
         cr = self.env.cr
@@ -447,6 +447,32 @@ class LpjLiveDeltaLoader(models.AbstractModel):
             self.touched['sale_order_line'].add(tid)
             self.xmlid_set('sale_order_line', live_id, tid)
 
+        # 5b. Baris yang dulu dimuat loader tetapi sudah dihapus di live -> hapus juga
+        live_ids = set(r[c.index('id')] for r in sol_rows)
+        so_ids = [t for t in self.map['sale_order'].values()]
+        if so_ids:
+            self.env.cr.execute("""SELECT l.id, d.name FROM sale_order_line l
+                                    JOIN ir_model_data d ON d.res_id = l.id AND d.model = 'sale.order.line'
+                                         AND d.module = 'lpj_design' AND d.name LIKE %s
+                                   WHERE l.order_id IN %s""", (PREFIX + '_sale_order_line_%', tuple(so_ids)))
+            for lid, nm in self.env.cr.fetchall():
+                live_id = nm.rsplit('_', 1)[1]
+                if live_id in live_ids or lid in used:
+                    continue
+                if self.table_cols('lpj_production_ok') and 'sale_order_line_id' in self.table_cols('lpj_production_ok'):
+                    self.env.cr.execute("SELECT 1 FROM lpj_production_ok WHERE sale_order_line_id=%s LIMIT 1", (lid,))
+                    if self.env.cr.fetchone():
+                        continue
+                self.env.cr.execute("SAVEPOINT live_del")
+                try:
+                    self.env.cr.execute("DELETE FROM sale_order_line WHERE id=%s", (lid,))
+                    self.env.cr.execute("DELETE FROM ir_model_data WHERE module='lpj_design' AND name=%s", (nm,))
+                    self.env.cr.execute("RELEASE SAVEPOINT live_del")
+                    self._count('sale_order_line', 'dihapus (sudah dihapus di live)')
+                except Exception:
+                    self.env.cr.execute("ROLLBACK TO SAVEPOINT live_del")
+                    self._count('sale_order_line', 'gagal dihapus (masih dipakai)')
+
         # 6. Anak pre-costing (hanya yang dibuat dalam periode, tanpa duplikat)
         for table, parent_col in (('x_summary_precosting', 'x_sq'), ('x_history_precosting', 'x_id_sq')):
             blk = data['tables'][table]['core']
@@ -511,7 +537,9 @@ class LpjLiveDeltaLoader(models.AbstractModel):
 
     @api.model
     def action_load_live_delta(self):
-        rep = self.load_all()
+        # idempotent: file lama (7-14 Des) lalu file baru (14-18 Des)
+        self.load_all('live_delta.json')
+        self.load_all('live_delta_1218.json')
         return {
             'type': 'ir.actions.client', 'tag': 'reload',
         }
