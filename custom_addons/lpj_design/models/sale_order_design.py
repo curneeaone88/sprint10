@@ -26,8 +26,7 @@ class SaleOrderDesign(models.Model):
                 'ok_ids' in l._fields and l.ok_ids))
         # satu per satu: write() di lpj_sales mengharuskan satu record
         for line in lines:
-            line.sudo().with_context(design_status_internal=True).write(
-                {'x_design_status': 'na'})
+            line.sudo()._set_design_status('na')
         return res
 
 
@@ -73,8 +72,19 @@ class SaleOrderLineDesign(models.Model):
                 status = 'done'
             else:
                 status = 'outstanding'
-            line.sudo().with_context(design_status_internal=True).write(
-                {'x_design_status': status})
+            line.sudo()._set_design_status(status)
+
+    @api.multi
+    def _set_design_status(self, status):
+        """Ubah Status Desain lewat _write (level rendah) supaya tidak melewati
+        write() Odoo / lpj_sales yang menolak perubahan pada SO locked dan butuh
+        satu record. Kolom turunan (mis. Status OK) tetap dihitung ulang."""
+        for line in self:
+            line._write({'x_design_status': status})
+        self.invalidate_cache(['x_design_status'], self.ids)
+        self.modified(['x_design_status'])
+        self.recompute()
+        return True
 
     @api.model
     def _recompute_ok_status(self, lines=None):
@@ -111,8 +121,7 @@ class SaleOrderLineDesign(models.Model):
             and l.product_id.product_tmpl_id._get_design_missing())
         # satu per satu: write() di lpj_sales mengharuskan satu record
         for line in back:
-            line.with_context(design_status_internal=True).write(
-                {'x_design_status': 'outstanding'})
+            line.sudo()._set_design_status('outstanding')
         lines.filtered(lambda l: l.x_design_status == 'na')._init_design_status()
         # Status OK (modul Produksi, kolom tersimpan) dihitung ulang untuk semua item SO
         # confirmed yang punya SQ -- data yang dimuat lewat SQL / impor bisa belum terhitung,
@@ -167,8 +176,7 @@ class SaleOrderLineDesign(models.Model):
     def action_design_start(self):
         lines = self.filtered(lambda l: l.x_design_status == 'outstanding')
         for line in lines:
-            line.sudo().with_context(design_status_internal=True).write(
-                {'x_design_status': 'in_progress'})
+            line.sudo()._set_design_status('in_progress')
         return True
 
     @api.multi

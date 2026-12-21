@@ -172,8 +172,7 @@ class ProductTemplate(models.Model):
             ('product_id.product_tmpl_id', 'in', rec_ids),
             ('x_design_status', 'in', ['outstanding', 'in_progress'])])
         for line in lines:  # satu per satu (write lpj_sales butuh satu record)
-            line.with_context(design_status_internal=True).write(
-                {'x_design_status': 'done'})
+            line.sudo()._set_design_status('done')
         return True
 
     @api.multi
@@ -189,8 +188,7 @@ class ProductTemplate(models.Model):
         for line in lines:
             if 'ok_ids' in line._fields and line.ok_ids:
                 continue  # sudah punya OK, jangan diutak-atik
-            line.with_context(design_status_internal=True).write(
-                {'x_design_status': 'in_progress'})
+            line.sudo()._set_design_status('in_progress')
         return True
 
 
