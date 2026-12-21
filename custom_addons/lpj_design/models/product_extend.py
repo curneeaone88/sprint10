@@ -171,8 +171,9 @@ class ProductTemplate(models.Model):
         lines = self.env['sale.order.line'].sudo().search([
             ('product_id.product_tmpl_id', 'in', rec_ids),
             ('x_design_status', 'in', ['outstanding', 'in_progress'])])
-        lines.with_context(design_status_internal=True).write(
-            {'x_design_status': 'done'})
+        for line in lines:  # satu per satu (write lpj_sales butuh satu record)
+            line.with_context(design_status_internal=True).write(
+                {'x_design_status': 'done'})
         return True
 
     @api.multi

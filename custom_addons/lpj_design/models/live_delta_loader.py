@@ -533,13 +533,5 @@ class LpjLiveDeltaLoader(models.AbstractModel):
         recs = Sol.browse(lines).filtered(lambda l: l.order_id.state in ('sale', 'done'))
         if hasattr(recs, '_init_design_status'):
             recs._init_design_status()
+        Sol._recompute_ok_status(Sol.browse(lines).exists())
         self.rep['status_desain_dinilai'] = {'baris': len(recs)}
-
-    @api.model
-    def action_load_live_delta(self):
-        # idempotent: file lama (7-14 Des) lalu file baru (14-18 Des)
-        self.load_all('live_delta.json')
-        self.load_all('live_delta_1218.json')
-        return {
-            'type': 'ir.actions.client', 'tag': 'reload',
-        }

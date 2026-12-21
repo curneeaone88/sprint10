@@ -24,8 +24,10 @@ class SaleOrderDesign(models.Model):
         lines = self.mapped('order_line').filtered(
             lambda l: l.x_design_status != 'na' and not (
                 'ok_ids' in l._fields and l.ok_ids))
-        lines.sudo().with_context(design_status_internal=True).write(
-            {'x_design_status': 'na'})
+        # satu per satu: write() di lpj_sales mengharuskan satu record
+        for line in lines:
+            line.sudo().with_context(design_status_internal=True).write(
+                {'x_design_status': 'na'})
         return res
 
 
@@ -75,6 +77,19 @@ class SaleOrderLineDesign(models.Model):
                 {'x_design_status': status})
 
     @api.model
+    def _recompute_ok_status(self, lines=None):
+        field = self._fields.get('x_ok_status')
+        if field is None:
+            return
+        if lines is None:
+            lines = self.sudo().search([
+                ('order_id.state', 'in', ['sale', 'done']),
+                ('x_sq', '!=', False), ('product_id', '!=', False)])
+        if lines:
+            self.env.add_todo(field, lines)
+            self.recompute()
+
+    @api.model
     def action_resync_design_status(self):
         """Nilai ulang Status Desain item SO yang SUDAH confirm tanpa perlu
         cancel/confirm ulang. Hanya item yang punya SQ, belum terkirim dan
@@ -94,9 +109,15 @@ class SaleOrderLineDesign(models.Model):
         back = lines.filtered(
             lambda l: l.x_design_status == 'done'
             and l.product_id.product_tmpl_id._get_design_missing())
-        back.with_context(design_status_internal=True).write(
-            {'x_design_status': 'outstanding'})
+        # satu per satu: write() di lpj_sales mengharuskan satu record
+        for line in back:
+            line.with_context(design_status_internal=True).write(
+                {'x_design_status': 'outstanding'})
         lines.filtered(lambda l: l.x_design_status == 'na')._init_design_status()
+        # Status OK (modul Produksi, kolom tersimpan) dihitung ulang untuk semua item SO
+        # confirmed yang punya SQ -- data yang dimuat lewat SQL / impor bisa belum terhitung,
+        # sehingga item tidak muncul di Planning Order Kerja walau Status Desain sudah benar.
+        self._recompute_ok_status()
         return self.env.ref('lpj_design.action_design_status').read()[0]
 
     @api.model
@@ -145,8 +166,9 @@ class SaleOrderLineDesign(models.Model):
     @api.multi
     def action_design_start(self):
         lines = self.filtered(lambda l: l.x_design_status == 'outstanding')
-        lines.sudo().with_context(design_status_internal=True).write(
-            {'x_design_status': 'in_progress'})
+        for line in lines:
+            line.sudo().with_context(design_status_internal=True).write(
+                {'x_design_status': 'in_progress'})
         return True
 
     @api.multi
