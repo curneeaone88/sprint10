@@ -23,29 +23,26 @@
         <field name="model">product.template</field>
         <field name="inherit_id" ref="product.product_template_form_view"/>
         <field name="arch" type="xml">
-            <field name="x_diecut" position="after">
-                <field name="x_diecut_code_id" options="{'no_open': True}"/>
-                <field name="x_folder_cetak"/>
-                <field name="x_plate_ids" colspan="2">
-                    <tree editable="bottom">
-                        <field name="sequence" widget="handle"/>
-                        <field name="code_id" required="1"/>
-                    </tree>
-                </field>
-                <field name="x_default_routing_id"/>
-                <field name="x_hotprint_ids" colspan="2">
-                    <tree editable="bottom">
-                        <field name="sequence" widget="handle"/>
-                        <field name="code_id" required="1"/>
-                    </tree>
-                </field>
-            </field>
             <xpath expr="//notebook[1]/page[1]" position="after">
                 <page string="Layout &amp; Bahan Baku">
                     <group string="Kelengkapan Data Desain">
                         <field name="x_can_be_production" readonly="1"/>
                         <field name="x_design_missing"/>
+                        <field name="x_aw_approved" readonly="1"/>
+                        <field name="x_aw_approved_by" readonly="1" attrs="{'invisible': [('x_aw_approved','=',False)]}"/>
+                        <field name="x_aw_approved_date" readonly="1" attrs="{'invisible': [('x_aw_approved','=',False)]}"/>
+                        <field name="x_layout_approved" readonly="1"/>
+                        <field name="x_layout_approved_by" readonly="1" attrs="{'invisible': [('x_layout_approved','=',False)]}"/>
+                        <field name="x_layout_approved_date" readonly="1" attrs="{'invisible': [('x_layout_approved','=',False)]}"/>
                         <div>
+                            <button name="action_approve_aw" type="object"
+                                    string="Approval AW (Artwork)"
+                                    groups="lpj_design.group_design_manager,lpj_product.group_produksi_manager"
+                                    attrs="{'invisible': [('x_aw_approved','=',True)]}"/>
+                            <button name="action_approve_layout" type="object"
+                                    string="Approval Layout"
+                                    groups="lpj_design.group_design_manager,lpj_product.group_produksi_manager"
+                                    attrs="{'invisible': [('x_layout_approved','=',True)]}"/>
                             <button name="action_mark_design_complete" type="object"
                                     string="Unlock OK" class="oe_highlight"
                                     attrs="{'invisible': [('x_can_be_production','=',True)]}"/>
@@ -53,6 +50,27 @@
                                     string="Lock OK"
                                     attrs="{'invisible': [('x_can_be_production','=',False)]}"/>
                         </div>
+                    </group>
+                    <group string="Data Produksi (Lembar Kerja Desain)">
+                        <group>
+                            <field name="x_default_routing_id"/>
+                            <field name="x_diecut_code_id" options="{'no_open': True}"/>
+                            <field name="x_folder_cetak"/>
+                        </group>
+                        <group>
+                            <field name="x_plate_ids" colspan="2">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code_id" required="1"/>
+                                </tree>
+                            </field>
+                            <field name="x_hotprint_ids" colspan="2">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code_id" required="1"/>
+                                </tree>
+                            </field>
+                        </group>
                     </group>
                     <group string="Layout (untuk hitung M2 riil dari Meter Lari)">
                         <group>

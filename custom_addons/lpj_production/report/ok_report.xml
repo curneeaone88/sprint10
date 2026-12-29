@@ -93,11 +93,12 @@
                         <tr>
                             <td class="lbl">Type Roll</td><td t-esc="d['type_roll']"/>
                             <td class="lbl">Diecut</td><td t-esc="d['diecut']"/>
+                            <td class="lbl">Bentuk</td><td t-esc="d['bentuk']"/>
                             <td class="lbl">Diecut Code</td><td t-esc="d['diecut_code']"/>
-                            <td class="lbl">Hotprint Code</td><td t-esc="d['hotprint_code']"/>
                         </tr>
-                        <tr t-if="d['plate_code']">
-                            <td class="lbl">Hot Print Plate Code</td><td colspan="7" t-esc="d['plate_code']"/>
+                        <tr t-if="d['hotprint_code'] or d['plate_code']">
+                            <td class="lbl">Hotprint Code</td><td colspan="3" t-esc="d['hotprint_code']"/>
+                            <td class="lbl">Hot Print Plate Code</td><td colspan="3" t-esc="d['plate_code']"/>
                         </tr>
                         <tr>
                             <td class="lbl">Features</td><td colspan="3" t-esc="d['features']"/>

@@ -42,7 +42,7 @@
                             </div>
                             <div class="op_ok"><strong><field name="ok_id"/></strong></div>
                             <div class="op_info">
-                                Plan: <strong><field name="ok_qty_plan_tol"/> pcs</strong><span t-if="record.ok_tolerance_pct.raw_value"> (+<field name="ok_tolerance_pct"/>%)</span>
+                                Plan: <strong><field name="ok_qty_plan"/> pcs</strong><span t-if="record.ok_tolerance_pct.raw_value"> | Plan + Toleransi (<field name="ok_tolerance_pct"/>%): <strong><field name="ok_qty_plan_tol"/> pcs</strong></span>
                                 <span t-if="record.plan_date.raw_value"> | Tgl: <field name="plan_date"/></span>
                             </div>
                             <div t-if="record.ok_meter_estimasi.raw_value" class="op_info">

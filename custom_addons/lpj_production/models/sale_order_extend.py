@@ -137,7 +137,9 @@ class SaleOrderLineExtendProduction(models.Model):
             ) % (product_tmpl.display_name,
                  dict(self._fields['x_design_status'].selection).get(self.x_design_status)))
 
-        if not product_tmpl.x_can_be_production:
+        # Status Desain 'Selesai' sudah berarti desain meng-unlock item ini; produk
+        # boleh sudah terkunci lagi (OK lain dari produk yang sama sudah di-confirm).
+        if not product_tmpl.x_can_be_production and self.x_design_status != 'done':
             raise UserError(_(
                 "Produk '%s' masih berstatus Lock OK. Data Routing dan "
                 "Layout untuk produk ini kemungkinan "

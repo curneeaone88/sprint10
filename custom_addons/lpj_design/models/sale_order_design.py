@@ -65,10 +65,11 @@ class SaleOrderLineDesign(models.Model):
                                   and l.x_sq and l.product_id
                                   and not l.qty_delivered):
             tmpl = line.product_id.product_tmpl_id
-            if not tmpl._get_design_missing():
-                # Routing & Layout sudah ada: otomatis Bisa Produksi + Selesai
-                if not tmpl.x_can_be_production:
-                    tmpl.sudo().write({'x_can_be_production': True})
+            # Alur baru: produk hanya langsung 'Selesai' kalau SUDAH Unlock OK
+            # (lengkap + approval AW/Layout). Produk yang terkunci lagi setelah
+            # OK di-confirm (repeat order) tetap lewat Desain: cek + approval +
+            # Unlock OK oleh tim Desain.
+            if tmpl.x_can_be_production and not tmpl._get_design_missing():
                 status = 'done'
             else:
                 status = 'outstanding'

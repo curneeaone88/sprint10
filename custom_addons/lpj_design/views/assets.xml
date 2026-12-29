@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="assets_backend_freeze_header" name="lpj_design freeze header" inherit_id="web.assets_backend">
+        <xpath expr="." position="inside">
+            <link rel="stylesheet" href="/lpj_design/static/src/css/freeze_header.css"/>
+        </xpath>
+    </template>
+</odoo>

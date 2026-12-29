@@ -59,6 +59,24 @@ class ProductTemplate(models.Model):
              "(di form produk atau di Kanban Desain), yang memeriksa kelengkapannya "
              "dulu, atau otomatis saat SO confirm kalau datanya sudah lengkap. "
              "Tombol 'Lock OK' mengunci kembali (mis. ada revisi).")
+    x_aw_approved = fields.Boolean(
+        string='Approval AW (Artwork)', default=False, copy=False,
+        help="Approval Artwork oleh Manager Desain / Manager Produksi. Wajib "
+             "sebelum produk bisa di-Unlock OK. Direset tiap produk dikunci "
+             "kembali (mis. setelah OK di-confirm).")
+    x_aw_approved_by = fields.Many2one(
+        'res.users', string='AW di-approve oleh', copy=False, readonly=True)
+    x_aw_approved_date = fields.Datetime(
+        string='Tgl Approval AW', copy=False, readonly=True)
+    x_layout_approved = fields.Boolean(
+        string='Approval Layout', default=False, copy=False,
+        help="Approval Layout oleh Manager Desain / Manager Produksi. Wajib "
+             "sebelum produk bisa di-Unlock OK. Direset tiap produk dikunci "
+             "kembali.")
+    x_layout_approved_by = fields.Many2one(
+        'res.users', string='Layout di-approve oleh', copy=False, readonly=True)
+    x_layout_approved_date = fields.Datetime(
+        string='Tgl Approval Layout', copy=False, readonly=True)
     x_design_missing = fields.Char(
         string='Data yang Belum Lengkap', compute='_compute_x_design_missing',
         help="Daftar data desain yang masih kosong: Routing, Layout.")
@@ -92,7 +110,42 @@ class ProductTemplate(models.Model):
     def write(self, vals):
         if 'x_diecut_code_id' in vals or 'x_diecut_code' in vals:
             vals = sync_diecut_vals(self.env, vals)
+        if vals.get('x_can_be_production') is False:
+            # Produk dikunci kembali -> kedua approval harus diulang.
+            vals = dict(vals, x_aw_approved=False, x_aw_approved_by=False,
+                        x_aw_approved_date=False, x_layout_approved=False,
+                        x_layout_approved_by=False, x_layout_approved_date=False)
         return super(ProductTemplate, self).write(vals)
+
+    def _can_approve_design(self):
+        u = self.env.user
+        return bool(self.env.uid == 1 or
+                    u.has_group('lpj_design.group_design_manager') or
+                    u.has_group('lpj_product.group_produksi_manager'))
+
+    @api.multi
+    def action_approve_aw(self):
+        if not self._can_approve_design():
+            raise UserError(_(
+                "Approval AW (Artwork) hanya bisa dilakukan Manager Desain "
+                "atau Manager Produksi."))
+        for rec in self:
+            rec.sudo().with_context(history_uid=self.env.uid).write({
+                'x_aw_approved': True, 'x_aw_approved_by': self.env.uid,
+                'x_aw_approved_date': fields.Datetime.now()})
+        return True
+
+    @api.multi
+    def action_approve_layout(self):
+        if not self._can_approve_design():
+            raise UserError(_(
+                "Approval Layout hanya bisa dilakukan Manager Desain atau "
+                "Manager Produksi."))
+        for rec in self:
+            rec.sudo().with_context(history_uid=self.env.uid).write({
+                'x_layout_approved': True, 'x_layout_approved_by': self.env.uid,
+                'x_layout_approved_date': fields.Datetime.now()})
+        return True
 
     @api.multi
     @api.depends('x_hotprint_ids.name', 'x_hotprint_ids.sequence')
@@ -123,6 +176,8 @@ class ProductTemplate(models.Model):
             'x_satuan': self.x_satuan,
             'x_type_roll_id': self.x_type_roll.id if self.x_type_roll else False,
             'x_diecut_id': self.x_diecut.id if self.x_diecut else False,
+            'x_bentuk_id': (self['x_bentuk'].id if 'x_bentuk' in self._fields
+                            and self['x_bentuk'] else False),
             'x_diecut_code': self.x_diecut_code,
             'x_folder_cetak': self.x_folder_cetak,
             'x_diecut_code_id': self.x_diecut_code_id.id,
@@ -132,6 +187,10 @@ class ProductTemplate(models.Model):
                                        'name': h.name})
                                for h in self.x_hotprint_ids.sorted(lambda h: (h.sequence, h.id))],
             'x_feature_ids': [(6, 0, self.x_feature.ids)],
+            # Notes OK default = "List Product in Layout" di Master Product
+            # (field itu dari modul lpj_sales/lpj_product, jadi dicek dulu).
+            'notes': (self['x_product_list_layout']
+                      if 'x_product_list_layout' in self._fields else False),
         }
 
     @api.multi
@@ -165,6 +224,17 @@ class ProductTemplate(models.Model):
                     "Data produk '%s' belum lengkap: %s. Lengkapi dulu di "
                     "Master Product."
                 ) % (rec.display_name, u', '.join(missing)))
+            if not (rec.x_aw_approved and rec.x_layout_approved):
+                waiting = []
+                if not rec.x_aw_approved:
+                    waiting.append(_("Approval AW (Artwork)"))
+                if not rec.x_layout_approved:
+                    waiting.append(_("Approval Layout"))
+                raise UserError(_(
+                    "Produk '%s' belum bisa di-Unlock OK. Belum ada: %s. "
+                    "Minta Manager Desain / Manager Produksi meng-approve di "
+                    "Master Product."
+                ) % (rec.display_name, u', '.join(waiting)))
             rec.sudo().with_context(history_uid=self.env.uid).write(
                 {'x_can_be_production': True})
         rec_ids = self.ids

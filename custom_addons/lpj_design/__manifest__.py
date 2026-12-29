@@ -26,7 +26,7 @@
     'website': "https://sprint.co.id",
 
     'category': 'Manufacturing',
-    'version': '1.18',
+    'version': '1.21',
 
     'depends': ['base', 'sale', 'product', 'stock', 'mrp', 'lpj_sales', 'lpj_product'],
 
@@ -41,6 +41,7 @@
         'views/product_view.xml',
         'views/production_settings_view.xml',
         'views/design_kanban_view.xml',
+        'views/assets.xml',
         'views/menu.xml',
         'views/code_master_view.xml',
         'data/master_loader.xml',

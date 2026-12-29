@@ -53,7 +53,7 @@ OK_LOG_FIELDS = [
     'state', 'order_type', 'reprint_reason', 'retur_ref', 'manual_reason', 'product_id', 'routing_id', 'qty_plan', 'tolerance_pct',
     'qty_production', 'plan_ok', 'duedate_kirim', 'duedate_renego',
     'responsible_id', 'notes', 'x_folder_cetak', 'x_length', 'x_width',
-    'x_material_id', 'x_satuan', 'x_type_roll_id', 'x_diecut_id',
+    'x_material_id', 'x_satuan', 'x_type_roll_id', 'x_diecut_id', 'x_bentuk_id',
     'x_diecut_code', 'x_plate_ids', 'x_hotprint_ids', 'x_feature_ids',
 ]
 SHORT_REASONS = [
@@ -199,6 +199,7 @@ class ProductionOk(models.Model):
         selection='_selection_x_satuan', string='Satuan')
     x_type_roll_id = fields.Many2one('x.config_typeroll_product', string='Type Roll')
     x_diecut_id = fields.Many2one('x.config_diecut', string='Diecut')
+    x_bentuk_id = fields.Many2one('x.config_bentuk', string='Bentuk')
     x_diecut_code_id = fields.Many2one(
         'lpj.diecut.code', string='Diecut Code',
         help="Diisi dari Master Product, bisa diganti per OK (pilih dari Master Diecut Code).")
@@ -792,7 +793,29 @@ class ProductionOk(models.Model):
             rec.ok_line_ids.filtered(lambda l: not l.plan_date).write(
                 {'plan_date': rec.plan_ok})
             rec.with_context(ok_internal=True).write({'state': 'confirmed'})
+            rec._relock_product()
         return True
+
+    @api.multi
+    def _relock_product(self):
+        """Setelah OK di-confirm, Master Product kembali Lock OK (dan approval
+        AW/Layout direset): repeat order berikutnya wajib lewat tim Desain
+        (cek master + approval + Unlock OK). Item SO lain yang sudah Selesai
+        di Desain tidak berubah."""
+        self.ensure_one()
+        tmpl = self.product_id.product_tmpl_id
+        if tmpl and 'x_can_be_production' in tmpl._fields and tmpl.x_can_be_production:
+            tmpl.sudo().with_context(history_uid=self.env.uid).write(
+                {'x_can_be_production': False})
+            try:
+                with self.env.cr.savepoint():
+                    tmpl.sudo().message_post(
+                        body=u'Dikunci otomatis (Lock OK) karena OK %s di-confirm.' % (
+                            cgi.escape(self.name or u'', True)),
+                        subtype='mail.mt_note',
+                        author_id=self.env.user.partner_id.id)
+            except Exception:
+                pass
 
     @api.multi
     def _generate_ok_lines_from_routing(self):
@@ -1063,6 +1086,7 @@ class ProductionOk(models.Model):
             'satuan': satuan,
             'type_roll': self.x_type_roll_id.display_name or '',
             'diecut': self.x_diecut_id.display_name or '',
+            'bentuk': self.x_bentuk_id.display_name or '',
             'diecut_code': self.x_diecut_code or '',
             'hotprint_code': self.x_hotprint_code or '',
             'notes': self.notes or '',
@@ -1299,7 +1323,7 @@ class ProductionOkLine(models.Model):
         semua baris di tahap itu tidak boleh melebihi total tahap sebelumnya
         (meter lari dengan meter lari, pcs dengan pcs, terhadap tahap terdekat
         sebelumnya yang terisi). Total target qty pecahan juga tidak boleh
-        melebihi batas pcs tahap sebelumnya (atau Plan + Toleransi OK)."""
+        melebihi batas pcs tahap sebelumnya (atau Qty Plan OK, sebelum toleransi)."""
         if self.env.context.get('lpj_import'):
             return
         eps = 0.000001
@@ -1321,11 +1345,11 @@ class ProductionOkLine(models.Model):
                 tgt = sum(l.qty_target for l in ls)
                 if tgt:
                     limit = prev_last['qty_pcs'][0] if 'qty_pcs' in prev_last \
-                        else (ok.qty_plan_tol or 0.0)
+                        else (ok.qty_plan or 0.0)
                     if limit and tgt > limit + eps:
                         raise UserError(_(
                             u"Total target qty tahap '%s' (%s) melebihi batas %s pcs "
-                            u"(hasil tahap sebelumnya / Plan + Toleransi).") % (
+                            u"(hasil tahap sebelumnya / Qty Plan).") % (
                             name, tgt, limit))
 
     @api.constrains('date_start', 'date_end')
