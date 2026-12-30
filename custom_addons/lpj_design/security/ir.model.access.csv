@@ -35,3 +35,5 @@ access_lpj_product_plate_ro,lpj_product_plate ro,model_lpj_product_plate,lpj_pro
 access_lpj_product_plate_internal,lpj_product_plate internal,model_lpj_product_plate,base.group_user,1,0,0,0
 access_lpj_product_plate_du,lpj_product_plate du,model_lpj_product_plate,group_design_user,1,1,1,1
 access_lpj_product_plate_dm,lpj_product_plate dm,model_lpj_product_plate,group_design_manager,1,1,1,1
+access_lpj_warna_cetak_ref_internal,lpj_warna_cetak_ref internal read,model_lpj_warna_cetak_ref,base.group_user,1,0,0,0
+access_lpj_warna_cetak_ref_dm,lpj_warna_cetak_ref dm,model_lpj_warna_cetak_ref,group_design_manager,1,1,1,1

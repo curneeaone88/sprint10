@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Halaman login operator: pilih nama, ketik PIN, langsung masuk ke papan
-'Semua OK per Mesin'. Tidak ada auto-logout; keluar lewat tombol
+'Semua OK per Proses'. Tidak ada auto-logout; keluar lewat tombol
 'Ganti Operator (Logout)' di menu Produksi (/operator/logout)."""
 import cgi
 import datetime

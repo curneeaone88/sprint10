@@ -26,6 +26,8 @@
                         <group>
                             <field name="qc_inspector_id" attrs="{'readonly': [('state','=','done')]}"/>
                             <field name="date_check" attrs="{'readonly': [('state','=','done')]}"/>
+                            <field name="confirm_uid" attrs="{'invisible': [('state','!=','done')]}"/>
+                            <field name="confirm_date" attrs="{'invisible': [('state','!=','done')]}"/>
                         </group>
                         <group>
                             <field name="result_summary"/>
@@ -50,6 +52,8 @@
                             <field name="result"/>
                             <field name="note"/>
                             <field name="checklist_state"/>
+                            <field name="result_uid"/>
+                            <field name="result_date"/>
                             <templates>
                                 <t t-name="kanban-box">
                                     <div class="oe_kanban_card"
@@ -75,6 +79,9 @@
                                             <span class="label label-success" t-if="record.result.raw_value == 'ok'"><field name="result"/></span>
                                             <span class="label label-danger" t-if="record.result.raw_value == 'not_ok'"><field name="result"/></span>
                                             <span class="label label-warning" t-if="record.result.raw_value == 'none'"><field name="result"/></span>
+                                        </div>
+                                        <div t-if="record.result_uid.raw_value" style="margin-top: 3px; font-size: 11px; color: #777;">
+                                            <i class="fa fa-user"/> <field name="result_uid"/> &#183; <field name="result_date"/>
                                         </div>
                                         <div t-if="record.note.raw_value" style="margin-top: 4px; font-size: 12px; color: #a40000;">
                                             <i class="fa fa-sticky-note-o"/> <field name="note"/>
@@ -125,6 +132,8 @@
                 <field name="workcenter_group_id"/>
                 <field name="qc_inspector_id"/>
                 <field name="date_check"/>
+                <field name="confirm_uid"/>
+                <field name="confirm_date"/>
                 <field name="state"/>
                 <field name="result_summary"/>
             </tree>

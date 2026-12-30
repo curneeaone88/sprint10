@@ -36,8 +36,8 @@
                         <field name="x_layout_approved_date" readonly="1" attrs="{'invisible': [('x_layout_approved','=',False)]}"/>
                         <div>
                             <button name="action_approve_aw" type="object"
-                                    string="Approval AW (Artwork)"
-                                    groups="lpj_design.group_design_manager,lpj_product.group_produksi_manager"
+                                    string="Check Silang AW"
+                                    groups="lpj_design.group_design_user,lpj_product.group_produksi_manager"
                                     attrs="{'invisible': [('x_aw_approved','=',True)]}"/>
                             <button name="action_approve_layout" type="object"
                                     string="Approval Layout"
@@ -56,6 +56,8 @@
                             <field name="x_default_routing_id"/>
                             <field name="x_diecut_code_id" options="{'no_open': True}"/>
                             <field name="x_folder_cetak"/>
+                            <field name="x_warna_cetak_ids" widget="many2many_tags"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
                         </group>
                         <group>
                             <field name="x_plate_ids" colspan="2">

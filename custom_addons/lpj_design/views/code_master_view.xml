@@ -64,4 +64,25 @@
 
     <menuitem id="menu_design_plate_code" name="Master Hot Print Plate Code"
               parent="menu_design_config" action="action_hotprint_plate_code" sequence="36"/>
+
+    <record id="view_warna_cetak_ref_tree" model="ir.ui.view">
+        <field name="name">lpj.warna.cetak.ref.tree</field>
+        <field name="model">lpj.warna.cetak.ref</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="note"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_warna_cetak_ref" model="ir.actions.act_window">
+        <field name="name">Master Acuan Warna Cetak</field>
+        <field name="res_model">lpj.warna.cetak.ref</field>
+        <field name="view_mode">tree</field>
+        <field name="help">Daftar acuan warna cetak. Hanya Manager Desain yang bisa menambah; dipilih di Master Product.</field>
+    </record>
+    <menuitem id="menu_design_warna_cetak_ref" name="Master Acuan Warna Cetak"
+              parent="menu_design_config" action="action_warna_cetak_ref" sequence="36"/>
 </odoo>

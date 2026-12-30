@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!--
-        Papan "Semua OK per Mesin": kartu = OK Line (tahap), kolom = Mesin.
+        Papan "Semua OK per Proses": kartu = OK Line (tahap), kolom = Proses (kategori tahapan).
         Terbuka untuk semua pengguna Produksi (tanpa filter operator), supaya
         operator bisa melihat dan mengambil tugas di mesin mana pun.
         Default filter: In Progress. Kartu tidak bisa digeser antar mesin
@@ -12,7 +12,7 @@
         <field name="name">lpj.production.ok.line.machine.kanban</field>
         <field name="model">lpj.production.ok.line</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="workcenter_id" class="o_operator_board o_machine_board" create="false" quick_create="false">
+            <kanban default_group_by="workcenter_group_id" class="o_operator_board o_machine_board" create="false" quick_create="false">
                 <field name="ok_id"/>
                 <field name="ok_qty_plan"/>
                 <field name="ok_qty_plan_tol"/>
@@ -95,6 +95,12 @@
                 <field name="workcenter_id"/>
                 <field name="operator_id"/>
                 <field name="workcenter_group_id"/>
+                <group expand="0" string="Group By">
+                    <filter string="Proses" name="g_group" context="{'group_by':'workcenter_group_id'}"/>
+                    <filter string="Mesin" name="g_machine" context="{'group_by':'workcenter_id'}"/>
+                    <filter string="Operator" name="g_operator" context="{'group_by':'operator_id'}"/>
+                    <filter string="Status Tahap" name="g_state" context="{'group_by':'state'}"/>
+                </group>
                 <filter string="OK Confirmed" name="f_ok_confirmed" domain="[('ok_id.state','=','confirmed')]"/>
                 <filter string="OK In Progress" name="f_ok_progress" domain="[('ok_id.state','=','in_progress')]"/>
                 <filter string="OK Pending" name="f_ok_pending" domain="[('ok_id.state','=','pending')]"/>
@@ -109,7 +115,7 @@
     </record>
 
     <record id="action_machine_board" model="ir.actions.act_window">
-        <field name="name">Semua OK per Mesin</field>
+        <field name="name">Semua OK per Proses</field>
         <field name="res_model">lpj.production.ok.line</field>
         <field name="view_mode">kanban</field>
         <field name="view_id" ref="view_ok_line_machine_kanban"/>
@@ -118,7 +124,7 @@
                               ('date_end', '&gt;=', (context_today() - datetime.timedelta(days=2)).strftime('%Y-%m-%d')),
                               ('ok_id.state', 'in', ['confirmed', 'in_progress', 'pending', 'to_validate', 'done'])]</field>
         <field name="context">{'operator_board': 1, 'machine_board': 1, 'search_default_f_ok_confirmed': 1, 'search_default_f_ok_progress': 1}</field>
-        <field name="help">Semua tahap OK di semua mesin. Filter status di kolom pencarian; bawaan menampilkan OK berstatus Confirmed dan In Progress.</field>
+        <field name="help">Semua tahap OK di semua proses. Filter status di kolom pencarian; bawaan menampilkan OK berstatus Confirmed dan In Progress.</field>
     </record>
 
     <!-- Popup konfirmasi ambil alih tugas -->

@@ -3,7 +3,7 @@
     <!--
         Papan Operator: kartu = OK Line (tahap proses), kolom = Mesin.
         - "Tugas Saya": hanya baris yang Operator-nya = user yang login.
-        - "Semua OK per Mesin" ada di views/machine_board_view.xml.
+        - "Semua OK per Proses" ada di views/machine_board_view.xml.
         Hanya tahap yang OK-nya sudah Confirmed / In Progress dan tahapnya belum Done.
     -->
 

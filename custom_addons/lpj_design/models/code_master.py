@@ -122,3 +122,31 @@ def sync_hotprint_vals(env, vals):
         vals['code_id'] = _master_id(env, 'lpj.hotprint.code', vals['name'])
         vals['name'] = vals['name'].strip()
     return vals
+
+
+class WarnaCetakRef(models.Model):
+    """Master Acuan Warna Cetak. Hanya Manager Desain yang boleh menambah/
+    mengubah (lihat ir.model.access.csv); user lain hanya memilih."""
+    _name = 'lpj.warna.cetak.ref'
+    _description = 'Master Acuan Warna Cetak'
+    _order = 'name'
+
+    name = fields.Char(string='Acuan Warna Cetak', required=True, index=True)
+    active = fields.Boolean(default=True)
+    note = fields.Char(string='Catatan')
+
+    _sql_constraints = [
+        ('name_unique', 'unique(name)', 'Acuan Warna Cetak ini sudah ada di master.'),
+    ]
+
+    @api.model
+    def create(self, vals):
+        if vals.get('name'):
+            vals['name'] = vals['name'].strip()
+        return super(WarnaCetakRef, self).create(vals)
+
+    @api.multi
+    def write(self, vals):
+        if vals.get('name'):
+            vals['name'] = vals['name'].strip()
+        return super(WarnaCetakRef, self).write(vals)

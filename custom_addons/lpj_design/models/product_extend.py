@@ -59,15 +59,20 @@ class ProductTemplate(models.Model):
              "(di form produk atau di Kanban Desain), yang memeriksa kelengkapannya "
              "dulu, atau otomatis saat SO confirm kalau datanya sudah lengkap. "
              "Tombol 'Lock OK' mengunci kembali (mis. ada revisi).")
+    x_warna_cetak_ids = fields.Many2many(
+        'lpj.warna.cetak.ref', 'product_tmpl_warna_cetak_rel', 'tmpl_id', 'ref_id',
+        string='Acuan Warna Cetak',
+        help="Acuan warna cetak produk ini (pilih dari master; master hanya "
+             "bisa ditambah Manager Desain).")
     x_aw_approved = fields.Boolean(
-        string='Approval AW (Artwork)', default=False, copy=False,
-        help="Approval Artwork oleh Manager Desain / Manager Produksi. Wajib "
+        string='Check Silang AW (Artwork)', default=False, copy=False,
+        help="Check silang Artwork oleh tim Desain. Wajib "
              "sebelum produk bisa di-Unlock OK. Direset tiap produk dikunci "
              "kembali (mis. setelah OK di-confirm).")
     x_aw_approved_by = fields.Many2one(
-        'res.users', string='AW di-approve oleh', copy=False, readonly=True)
+        'res.users', string='AW dicek silang oleh', copy=False, readonly=True)
     x_aw_approved_date = fields.Datetime(
-        string='Tgl Approval AW', copy=False, readonly=True)
+        string='Tgl Check Silang AW', copy=False, readonly=True)
     x_layout_approved = fields.Boolean(
         string='Approval Layout', default=False, copy=False,
         help="Approval Layout oleh Manager Desain / Manager Produksi. Wajib "
@@ -125,10 +130,11 @@ class ProductTemplate(models.Model):
 
     @api.multi
     def action_approve_aw(self):
-        if not self._can_approve_design():
+        u = self.env.user
+        if not (self.env.uid == 1 or u.has_group('lpj_design.group_design_user')
+                or u.has_group('lpj_product.group_produksi_manager')):
             raise UserError(_(
-                "Approval AW (Artwork) hanya bisa dilakukan Manager Desain "
-                "atau Manager Produksi."))
+                "Check Silang AW (Artwork) hanya bisa dilakukan tim Desain."))
         for rec in self:
             rec.sudo().with_context(history_uid=self.env.uid).write({
                 'x_aw_approved': True, 'x_aw_approved_by': self.env.uid,
@@ -178,6 +184,7 @@ class ProductTemplate(models.Model):
             'x_diecut_id': self.x_diecut.id if self.x_diecut else False,
             'x_bentuk_id': (self['x_bentuk'].id if 'x_bentuk' in self._fields
                             and self['x_bentuk'] else False),
+            'x_warna_cetak_ids': [(6, 0, self.x_warna_cetak_ids.ids)],
             'x_diecut_code': self.x_diecut_code,
             'x_folder_cetak': self.x_folder_cetak,
             'x_diecut_code_id': self.x_diecut_code_id.id,
@@ -227,12 +234,12 @@ class ProductTemplate(models.Model):
             if not (rec.x_aw_approved and rec.x_layout_approved):
                 waiting = []
                 if not rec.x_aw_approved:
-                    waiting.append(_("Approval AW (Artwork)"))
+                    waiting.append(_("Check Silang AW (Artwork)"))
                 if not rec.x_layout_approved:
                     waiting.append(_("Approval Layout"))
                 raise UserError(_(
                     "Produk '%s' belum bisa di-Unlock OK. Belum ada: %s. "
-                    "Minta Manager Desain / Manager Produksi meng-approve di "
+                    "Minta tim Desain (Check Silang AW) / Manager Desain (Approval Layout) menyelesaikannya di "
                     "Master Product."
                 ) % (rec.display_name, u', '.join(waiting)))
             rec.sudo().with_context(history_uid=self.env.uid).write(

@@ -74,10 +74,9 @@
                             <td class="lbl">Ref. Retur</td><td t-esc="d['retur_ref']"/>
                         </tr>
                         <tr>
-                            <td class="lbl">Plan OK</td><td t-esc="d['plan_ok']"/>
                             <td class="lbl">Duedate Kirim</td><td t-esc="d['duedate']"/>
-                            <td class="lbl">Responsible</td><td t-esc="d['responsible']"/>
-                            <td class="lbl">Tgl. Cetak</td><td t-esc="d['printed_at']"/>
+                            <td class="lbl">Renego Duedate Kirim</td><td t-esc="d['duedate_renego']"/>
+                            <td class="lbl">Responsible</td><td colspan="3" t-esc="d['responsible']"/>
                         </tr>
                         <tr>
                             <td class="lbl">Produk</td><td colspan="3"><b t-esc="d['product']"/></td>
@@ -105,7 +104,8 @@
                             <td class="lbl">Layout</td><td colspan="3"><b t-esc="d['layout']"/></td>
                         </tr>
                         <tr>
-                            <td class="lbl">Path File Cetak</td><td colspan="7"><b t-esc="d['folder']"/></td>
+                            <td class="lbl">Path File Cetak</td><td colspan="3"><b t-esc="d['folder']"/></td>
+                            <td class="lbl">Acuan Warna Cetak</td><td colspan="3"><b t-esc="d['warna_cetak']"/></td>
                         </tr>
                         <tr>
                             <td class="lbl">Notes</td><td colspan="7" style="height: 30px;"><span t-esc="d['notes']"/></td>

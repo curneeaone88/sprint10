@@ -19,9 +19,9 @@
     <menuitem id="menu_operator_board_mine" name="Tugas Saya"
               parent="menu_produksi" action="action_operator_board_mine" sequence="1"
               groups="lpj_product.group_produksi_user"/>
-    <!-- Semua OK per Mesin: tanpa filter operator, terbuka untuk semua
+    <!-- Semua OK per Proses: tanpa filter operator, terbuka untuk semua
          pengguna Produksi (termasuk QC Inspector). -->
-    <menuitem id="menu_machine_board" name="Semua OK per Mesin"
+    <menuitem id="menu_machine_board" name="Semua OK per Proses"
               parent="menu_produksi" action="action_machine_board" sequence="3"/>
     <record id="action_operator_logout" model="ir.actions.act_url">
         <field name="name">Ganti Operator (Logout)</field>

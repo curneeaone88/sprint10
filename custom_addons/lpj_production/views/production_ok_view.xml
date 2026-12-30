@@ -280,6 +280,7 @@
                                 <group>
                                     <field name="x_diecut_id"/>
                                     <field name="x_bentuk_id"/>
+                                    <field name="x_warna_cetak_ids" widget="many2many_tags" options="{'no_create': True}"/>
                                     <field name="x_diecut_code_id" options="{'no_open': True}"/>
                                     <field name="x_hotprint_ids" colspan="2">
                                         <tree editable="bottom">
@@ -384,6 +385,7 @@
                                 <group>
                                     <field name="x_diecut_id" readonly="1"/>
                                     <field name="x_bentuk_id" readonly="1"/>
+                                    <field name="x_warna_cetak_ids" widget="many2many_tags" readonly="1"/>
                                     <field name="x_diecut_code_id" readonly="1"/>
                                     <field name="x_hotprint_ids" readonly="1" colspan="2">
                                         <tree>

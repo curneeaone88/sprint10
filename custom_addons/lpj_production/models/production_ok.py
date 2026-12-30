@@ -53,7 +53,7 @@ OK_LOG_FIELDS = [
     'state', 'order_type', 'reprint_reason', 'retur_ref', 'manual_reason', 'product_id', 'routing_id', 'qty_plan', 'tolerance_pct',
     'qty_production', 'plan_ok', 'duedate_kirim', 'duedate_renego',
     'responsible_id', 'notes', 'x_folder_cetak', 'x_length', 'x_width',
-    'x_material_id', 'x_satuan', 'x_type_roll_id', 'x_diecut_id', 'x_bentuk_id',
+    'x_material_id', 'x_satuan', 'x_type_roll_id', 'x_diecut_id', 'x_bentuk_id', 'x_warna_cetak_ids',
     'x_diecut_code', 'x_plate_ids', 'x_hotprint_ids', 'x_feature_ids',
 ]
 SHORT_REASONS = [
@@ -199,7 +199,11 @@ class ProductionOk(models.Model):
         selection='_selection_x_satuan', string='Satuan')
     x_type_roll_id = fields.Many2one('x.config_typeroll_product', string='Type Roll')
     x_diecut_id = fields.Many2one('x.config_diecut', string='Diecut')
-    x_bentuk_id = fields.Many2one('x.config_bentuk', string='Bentuk')
+    x_bentuk_id = fields.Many2one('x.config.bentuk', string='Bentuk')
+    x_warna_cetak_ids = fields.Many2many(
+        'lpj.warna.cetak.ref', 'lpj_production_ok_warna_cetak_rel', 'ok_id', 'ref_id',
+        string='Acuan Warna Cetak',
+        help="Salinan dari Master Product saat OK dibuat; masih bisa diubah.")
     x_diecut_code_id = fields.Many2one(
         'lpj.diecut.code', string='Diecut Code',
         help="Diisi dari Master Product, bisa diganti per OK (pilih dari Master Diecut Code).")
@@ -435,7 +439,7 @@ class ProductionOk(models.Model):
             res = sorted(res, key=lambda g: states.index(g.get('state'))
                          if g.get('state') in states else len(states))
         elif first == 'workcenter_id' and self.env.context.get('machine_board'):
-            # Papan 'Semua OK per Mesin': satu kolom per mesin, semua mesin
+            # Papan 'Semua OK per Mesin' (grup Mesin): satu kolom per mesin, semua mesin
             # tampil walau tidak ada tugas; 'Tanpa Mesin' di paling kanan.
             present = set()
             for g in res:
@@ -1072,6 +1076,8 @@ class ProductionOk(models.Model):
             'retur_ref': self.retur_ref or '',
             'plan_ok': self._fmt_date(self.plan_ok),
             'duedate': self._fmt_date(self.duedate_kirim, True),
+            'duedate_renego': self._fmt_date(self.duedate_renego, True),
+            'warna_cetak': u', '.join(self.x_warna_cetak_ids.mapped('name')),
             'responsible': self.responsible_id.name or '',
             'product': self.product_id.display_name or '',
             'qty_plan': ((self._fmt_trim(self.qty_plan_tol) + ' pcs' +
@@ -1240,6 +1246,26 @@ class ProductionOkLine(models.Model):
                         })
             res = sorted(res, key=lambda g: states.index(g.get('state'))
                          if g.get('state') in states else len(states))
+        elif first == 'workcenter_group_id' and self.env.context.get('machine_board'):
+            # Papan 'Semua OK per Proses': satu kolom per kategori proses
+            # (urut sesuai Urutan master), tampil walau kosong.
+            Group = self.env['lpj.workcenter.group'].sudo()
+            present = set()
+            for g in res:
+                wg = g.get('workcenter_group_id')
+                present.add(wg[0] if wg else False)
+            if lazy or len(groupby) == 1:
+                for wg in Group.search([]):
+                    if wg.id not in present:
+                        res.append({
+                            'workcenter_group_id': (wg.id, wg.display_name),
+                            'workcenter_group_id_count': 0,
+                            '__domain': [('workcenter_group_id', '=', wg.id)] + list(domain),
+                            '__context': {'group_by': list(groupby[1:])},
+                        })
+            order = dict((wg.id, i) for i, wg in enumerate(Group.search([])))
+            res = sorted(res, key=lambda g: order.get(
+                (g.get('workcenter_group_id') or [False])[0], len(order)))
         return res
 
     @api.multi
@@ -1923,12 +1949,12 @@ class ProductionOkLine(models.Model):
             raise UserError(_(
                 "Status tahap tidak bisa diubah dengan digeser. Gunakan "
                 "tombol Mulai / Selesai."))
-        if set(vals) == set(['workcenter_id']) and \
+        if set(vals) <= set(['workcenter_id', 'workcenter_group_id']) and vals and \
                 self.env.context.get('operator_board') and \
                 not self.env.context.get('line_internal'):
             raise UserError(_(
-                "Mesin tidak bisa diubah dengan menggeser kartu. Perubahan "
-                "mesin dilakukan PPIC di form OK."))
+                "Mesin / Proses tidak bisa diubah dengan menggeser kartu. "
+                "Perubahan dilakukan PPIC di form OK."))
         if not self.env.context.get('line_internal'):
             if 'qty_pcs' in vals:
                 meter = self.filtered(
@@ -2010,6 +2036,12 @@ class ProductionOkLine(models.Model):
         checklist = self.qc_checklist_ids.filtered(lambda c: c.state == 'done')[:1]
         if not checklist:
             checklist = self.qc_checklist_ids.filtered(lambda c: c.state != 'done')[:1]
+        draft = checklist.filtered(lambda c: c.state != 'done')
+        if draft and not any(draft.item_ids.mapped('result')):
+            # Belum ada hasil terisi: QC Inspector default = user yang membuka
+            # sekarang (masih bisa diubah manual di form).
+            draft.write({'qc_inspector_id': self.env.uid,
+                         'date_check': fields.Datetime.now()})
         if not checklist:
             templates = self.env['lpj.qc.item.template'].search(
                 [('workcenter_group_id', '=', self.workcenter_group_id.id)])

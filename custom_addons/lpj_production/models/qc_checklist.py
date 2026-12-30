@@ -44,6 +44,11 @@ class ProductionQcChecklist(models.Model):
              "Hanya user di grup QC Inspector/Supervisor/Manager yang bisa "
              "mengisi & mengonfirmasi checklist ini (lihat security.xml).")
     date_check = fields.Datetime(string='Tanggal Pengecekan', default=fields.Datetime.now)
+    confirm_uid = fields.Many2one(
+        'res.users', string='Dikonfirmasi oleh', readonly=True, copy=False,
+        help="User yang menekan tombol Konfirmasi Checklist.")
+    confirm_date = fields.Datetime(
+        string='Waktu Konfirmasi', readonly=True, copy=False)
 
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -134,6 +139,8 @@ class ProductionQcChecklist(models.Model):
                 'state': 'done',
                 'qc_inspector_id': self.env.user.id,
                 'date_check': fields.Datetime.now(),
+                'confirm_uid': self.env.uid,
+                'confirm_date': fields.Datetime.now(),
             })
         return True
 
@@ -174,6 +181,12 @@ class ProductionQcChecklistItem(models.Model):
     date_check = fields.Datetime(
         string='Tanggal Pengecekan',
         related='checklist_id.date_check', store=True, readonly=True)
+    result_uid = fields.Many2one(
+        'res.users', string='Diisi oleh', readonly=True, copy=False,
+        help="User yang terakhir menekan tombol OK / Not OK / N/A.")
+    result_date = fields.Datetime(
+        string='Waktu Diisi', readonly=True, copy=False,
+        help="Waktu terakhir tombol OK / Not OK / N/A ditekan.")
     item_template_id = fields.Many2one('lpj.qc.item.template', string='Referensi Aktivitas QC')
     sequence = fields.Integer(default=10)
     name = fields.Char(string='Aktivitas QC', required=True)
@@ -199,6 +212,13 @@ class ProductionQcChecklistItem(models.Model):
                 "Aktivitas QC tidak bisa dihapus -- daftar aktivitas "
                 "diambil dari Master Aktivitas QC."))
         return super(ProductionQcChecklistItem, self).unlink()
+
+    @api.multi
+    def write(self, vals):
+        if 'result' in vals and 'result_uid' not in vals:
+            vals = dict(vals, result_uid=self.env.uid,
+                        result_date=fields.Datetime.now())
+        return super(ProductionQcChecklistItem, self).write(vals)
 
     @api.multi
     def _check_checklist_editable(self):
