@@ -101,6 +101,9 @@
                     <filter string="Operator" name="g_operator" context="{'group_by':'operator_id'}"/>
                     <filter string="Status Tahap" name="g_state" context="{'group_by':'state'}"/>
                 </group>
+                <filter string="Berjalan / Siap Mulai" name="f_active_task" domain="[('is_active_task','=',True)]"
+                        help="Sembunyikan tahap yang masih menunggu proses sebelumnya"/>
+                <separator/>
                 <filter string="OK Confirmed" name="f_ok_confirmed" domain="[('ok_id.state','=','confirmed')]"/>
                 <filter string="OK In Progress" name="f_ok_progress" domain="[('ok_id.state','=','in_progress')]"/>
                 <filter string="OK Pending" name="f_ok_pending" domain="[('ok_id.state','=','pending')]"/>
@@ -123,7 +126,7 @@
         <field name="domain">['|', ('state', 'in', ['draft', 'in_progress']),
                               ('date_end', '&gt;=', (context_today() - datetime.timedelta(days=2)).strftime('%Y-%m-%d')),
                               ('ok_id.state', 'in', ['confirmed', 'in_progress', 'pending', 'to_validate', 'done'])]</field>
-        <field name="context">{'operator_board': 1, 'machine_board': 1, 'search_default_f_ok_confirmed': 1, 'search_default_f_ok_progress': 1}</field>
+        <field name="context">{'operator_board': 1, 'machine_board': 1, 'search_default_f_active_task': 1, 'search_default_f_ok_confirmed': 1, 'search_default_f_ok_progress': 1}</field>
         <field name="help">Semua tahap OK di semua proses. Filter status di kolom pencarian; bawaan menampilkan OK berstatus Confirmed dan In Progress.</field>
     </record>
 

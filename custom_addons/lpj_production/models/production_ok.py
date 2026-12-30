@@ -1591,6 +1591,27 @@ class ProductionOkLine(models.Model):
             return True
         return bool(self.qc_checklist_ids.filtered(lambda c: c.state == 'done'))
 
+    is_active_task = fields.Boolean(
+        string='Berjalan / Siap Mulai', compute='_compute_is_active_task',
+        search='_search_is_active_task',
+        help="Tahap yang sedang berjalan, atau belum dimulai tapi tahap "
+             "sebelumnya sudah selesai. Tahap yang masih menunggu proses "
+             "sebelumnya tidak termasuk.")
+
+    @api.multi
+    def _compute_is_active_task(self):
+        for rec in self:
+            rec.is_active_task = rec.state == 'in_progress' or (
+                rec.state == 'draft' and rec.can_start)
+
+    @api.model
+    def _search_is_active_task(self, operator, value):
+        want = bool(value) if operator in ('=', '==') else not bool(value)
+        cand = self.search([('state', 'in', ['draft', 'in_progress']),
+                            ('ok_id.state', 'in', ['confirmed', 'in_progress'])])
+        ids = [l.id for l in cand if l.state == 'in_progress' or l.can_start]
+        return [('id', 'in' if want else 'not in', ids)]
+
     @api.multi
     @api.depends('state', 'sequence', 'workcenter_group_id', 'ok_id.ok_line_ids.state',
                  'ok_id.ok_line_ids.sequence', 'ok_id.ok_line_ids.workcenter_group_id')

@@ -93,6 +93,9 @@
                 <field name="ok_id"/>
                 <field name="workcenter_id"/>
                 <field name="operator_id"/>
+                <filter string="Berjalan / Siap Mulai" name="f_active_task" domain="[('is_active_task','=',True)]"
+                        help="Sembunyikan tahap yang masih menunggu proses sebelumnya"/>
+                <separator/>
                 <filter string="Sedang Dikerjakan" name="f_progress" domain="[('state','=','in_progress')]"/>
                 <filter string="Belum Dimulai" name="f_draft" domain="[('state','=','draft')]"/>
                 <group expand="0" string="Group By">
@@ -115,7 +118,7 @@
                               ('date_end', '&gt;=', (context_today() - datetime.timedelta(days=2)).strftime('%Y-%m-%d')),
                               ('ok_id.state', 'in', ['confirmed', 'in_progress', 'to_validate']),
                               ('operator_id', '=', uid)]</field>
-        <field name="context">{'operator_board': 1}</field>
+        <field name="context">{'operator_board': 1, 'search_default_f_active_task': 1}</field>
         <field name="help">Tahap proses yang ditugaskan ke Anda (kolom per status, nama mesin di tiap kartu). Kalau kosong, minta PPIC mengisi kolom Operator di OK.</field>
     </record>
 </odoo>
